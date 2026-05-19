@@ -20,6 +20,7 @@ import {
   Progress,
   Popover, PopoverTrigger, PopoverContent,
   Alert,
+  Table, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell, TableEmpty, TableSkeleton, TablePagination,
 } from '@/components/ui'
 import {
   PersonIcon,
@@ -53,12 +54,65 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   )
 }
 
+type SortKey = 'name' | 'email' | 'revenue' | 'joined'
+type SortDir = 'asc' | 'desc'
+
+const MOCK_USERS = [
+  { id: '1', name: 'Sarah Chen', initials: 'SC', email: 'sarah@azzet.io', role: 'Admin', status: 'active', revenue: 48200, joined: '2023-01-12' },
+  { id: '2', name: 'Marco Rossi', initials: 'MR', email: 'marco@azzet.io', role: 'Editor', status: 'active', revenue: 31750, joined: '2023-03-08' },
+  { id: '3', name: 'Aisha Patel', initials: 'AP', email: 'aisha@azzet.io', role: 'Viewer', status: 'pending', revenue: 12400, joined: '2023-06-20' },
+  { id: '4', name: 'James Walker', initials: 'JW', email: 'james@azzet.io', role: 'Editor', status: 'inactive', revenue: 0, joined: '2022-11-30' },
+  { id: '5', name: 'Yuki Tanaka', initials: 'YT', email: 'yuki@azzet.io', role: 'Admin', status: 'active', revenue: 67900, joined: '2022-09-15' },
+  { id: '6', name: 'Léa Dupont', initials: 'LD', email: 'lea@azzet.io', role: 'Viewer', status: 'active', revenue: 8300, joined: '2024-01-05' },
+  { id: '7', name: 'Carlos Mendez', initials: 'CM', email: 'carlos@azzet.io', role: 'Editor', status: 'pending', revenue: 22100, joined: '2023-08-19' },
+] as const
+
+const STATUS_BADGE: Record<string, 'success' | 'warning' | 'error' | 'gray'> = {
+  active: 'success',
+  pending: 'warning',
+  inactive: 'error',
+}
+
 function UIOverviewPage() {
   const [loading, setLoading] = useState(false)
   const [checked, setChecked] = useState(false)
   const [switched, setSwitched] = useState(false)
   const [radio, setRadio] = useState('option-a')
   const [progress, setProgress] = useState(60)
+
+  // Table state
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
+  const [sortKey, setSortKey] = useState<SortKey>('name')
+  const [sortDir, setSortDir] = useState<SortDir>('asc')
+  const [tableLoading, setTableLoading] = useState(false)
+  const [showEmpty, setShowEmpty] = useState(false)
+  const [tablePage, setTablePage] = useState(1)
+  const PAGE_SIZE = 4
+
+  const handleSort = (key: SortKey) => {
+    if (sortKey === key) setSortDir(d => d === 'asc' ? 'desc' : 'asc')
+    else { setSortKey(key); setSortDir('asc') }
+  }
+
+  const sorted = [...MOCK_USERS].sort((a, b) => {
+    const dir = sortDir === 'asc' ? 1 : -1
+    if (sortKey === 'revenue') return (a.revenue - b.revenue) * dir
+    return String(a[sortKey]).localeCompare(String(b[sortKey])) * dir
+  })
+
+  const paginated = sorted.slice((tablePage - 1) * PAGE_SIZE, tablePage * PAGE_SIZE)
+
+  const toggleRow = (id: string) => setSelectedIds(prev => {
+    const next = new Set(prev)
+    next.has(id) ? next.delete(id) : next.add(id)
+    return next
+  })
+
+  const toggleAll = () => setSelectedIds(prev =>
+    prev.size === paginated.length ? new Set() : new Set(paginated.map(u => u.id))
+  )
+
+  const sortDirFor = (key: SortKey) => sortKey === key ? sortDir : false
 
   const simulateLoading = () => {
     setLoading(true)
@@ -431,6 +485,151 @@ function UIOverviewPage() {
             <Button variant="soft" onClick={() => toast.info('Info', { description: 'Here is some info.' })}>Info Toast</Button>
             <Button variant="surface" onClick={() => toast.loading('Loading…')}>Loading Toast</Button>
           </div>
+        </Section>
+
+        {/* ---- TABLE ---- */}
+        <Section title="Table">
+          {/* Toolbar */}
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              {selectedIds.size > 0 && (
+                <Badge variant="soft">{selectedIds.size} selected</Badge>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                size="1" variant="ghost"
+                onClick={() => { setTableLoading(true); setTimeout(() => setTableLoading(false), 2000) }}
+              >
+                Simulate Loading
+              </Button>
+              <Button size="1" variant="ghost" onClick={() => setShowEmpty(e => !e)}>
+                Toggle Empty
+              </Button>
+            </div>
+          </div>
+
+          {/* Default table */}
+          <Table stickyHeader>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-10">
+                  <Checkbox
+                    checked={selectedIds.size === paginated.length && paginated.length > 0}
+                    onCheckedChange={toggleAll}
+                  />
+                </TableHead>
+                <TableHead sortable sortDir={sortDirFor('name')} onSort={() => handleSort('name')}>User</TableHead>
+                <TableHead sortable sortDir={sortDirFor('email')} onSort={() => handleSort('email')}>Email</TableHead>
+                <TableHead>Role</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead sortable sortDir={sortDirFor('revenue')} onSort={() => handleSort('revenue')} numeric>Revenue</TableHead>
+                <TableHead sortable sortDir={sortDirFor('joined')} onSort={() => handleSort('joined')}>Joined</TableHead>
+                <TableHead className="w-10"></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {tableLoading ? (
+                <TableSkeleton cols={8} rows={4} />
+              ) : showEmpty ? (
+                <TableEmpty
+                  colSpan={8}
+                  message="No users found"
+                  description="Try adjusting your filters or invite new team members."
+                />
+              ) : (
+                paginated.map(user => (
+                  <TableRow
+                    key={user.id}
+                    selected={selectedIds.has(user.id)}
+                    clickable
+                    onClick={() => toggleRow(user.id)}
+                  >
+                    <TableCell onClick={e => e.stopPropagation()}>
+                      <Checkbox
+                        checked={selectedIds.has(user.id)}
+                        onCheckedChange={() => toggleRow(user.id)}
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2.5">
+                        <Avatar size="sm">
+                          <AvatarFallback>{user.initials}</AvatarFallback>
+                        </Avatar>
+                        <span className="font-medium">{user.name}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell muted>{user.email}</TableCell>
+                    <TableCell>
+                      <Badge variant="gray">{user.role}</Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={STATUS_BADGE[user.status]}>
+                        {user.status.charAt(0).toUpperCase() + user.status.slice(1)}
+                      </Badge>
+                    </TableCell>
+                    <TableCell numeric>
+                      {user.revenue > 0
+                        ? `$${user.revenue.toLocaleString()}`
+                        : <span className="text-(--gray-9)">—</span>}
+                    </TableCell>
+                    <TableCell muted>{new Date(user.joined).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</TableCell>
+                    <TableCell onClick={e => e.stopPropagation()}>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button size="icon-sm" variant="ghost"><DotsHorizontalIcon /></Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem><PersonIcon className="h-4 w-4" />View profile</DropdownMenuItem>
+                          <DropdownMenuItem><GearIcon className="h-4 w-4" />Edit user</DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem destructive><TrashIcon className="h-4 w-4" />Remove</DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+            <TableFooter>
+              <TableRow>
+                <TableCell colSpan={5} className="text-xs text-(--gray-10)">Total ({MOCK_USERS.length} users)</TableCell>
+                <TableCell numeric className="font-semibold">
+                  ${MOCK_USERS.reduce((s, u) => s + u.revenue, 0).toLocaleString()}
+                </TableCell>
+                <TableCell colSpan={2} />
+              </TableRow>
+            </TableFooter>
+          </Table>
+          <TablePagination
+            page={tablePage}
+            pageSize={PAGE_SIZE}
+            total={MOCK_USERS.length}
+            onPageChange={setTablePage}
+          />
+
+          {/* Striped + Compact variant */}
+          <p className="text-xs text-(--gray-9) font-medium mt-8 mb-3 uppercase tracking-widest">Striped + Compact</p>
+          <Table striped compact>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Role</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead numeric>Revenue</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {MOCK_USERS.map(user => (
+                <TableRow key={user.id}>
+                  <TableCell className="font-medium">{user.name}</TableCell>
+                  <TableCell muted>{user.role}</TableCell>
+                  <TableCell><Badge variant={STATUS_BADGE[user.status]}>{user.status}</Badge></TableCell>
+                  <TableCell numeric>{user.revenue > 0 ? `$${user.revenue.toLocaleString()}` : '—'}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </Section>
       </main>
     </div>
