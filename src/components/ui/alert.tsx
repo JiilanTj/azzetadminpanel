@@ -18,19 +18,16 @@ const alertVariants = cva(
           '[&_.alert-icon]:text-(--blue-9)',
         ],
         success: [
-          'bg-green-50 border-green-200 text-green-800',
-          '[&_.alert-icon]:text-green-600',
-          'dark:bg-green-900/20 dark:border-green-800 dark:text-green-300',
+          'bg-(--green-3) border-(--green-6) text-(--green-11)',
+          '[&_.alert-icon]:text-(--green-9)',
         ],
         warning: [
-          'bg-amber-50 border-amber-200 text-amber-800',
-          '[&_.alert-icon]:text-amber-600',
-          'dark:bg-amber-900/20 dark:border-amber-800 dark:text-amber-300',
+          'bg-(--amber-3) border-(--amber-6) text-(--amber-11)',
+          '[&_.alert-icon]:text-(--amber-9)',
         ],
         error: [
-          'bg-red-50 border-red-200 text-red-800',
-          '[&_.alert-icon]:text-red-600',
-          'dark:bg-red-900/20 dark:border-red-800 dark:text-red-300',
+          'bg-(--red-3) border-(--red-6) text-(--red-11)',
+          '[&_.alert-icon]:text-(--red-9)',
         ],
         default: [
           'bg-(--gray-a2) border-(--gray-a6) text-(--gray-12)',
@@ -54,7 +51,7 @@ const alertIcons = {
 
 export interface AlertProps
   extends React.HTMLAttributes<HTMLDivElement>,
-  VariantProps<typeof alertVariants> {
+    VariantProps<typeof alertVariants> {
   title?: string
 }
 
@@ -66,7 +63,7 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
         <Icon className="alert-icon h-5 w-5 shrink-0 mt-0.5" />
         <div className="flex flex-col gap-1">
           {title && <p className="text-sm font-semibold leading-none">{title}</p>}
-          {children && <p className="text-sm opacity-90">{children}</p>}
+          {children && <p className="text-sm opacity-80">{children}</p>}
         </div>
       </div>
     )

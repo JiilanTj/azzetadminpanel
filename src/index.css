@@ -8,6 +8,9 @@
   src: url('./assets/font/real-text/Real-Text-Hairline.otf') format('opentype');
   font-weight: 100;
   font-style: normal;
+  ascent-override: 85%;
+  descent-override: 15%;
+  line-gap-override: 0%;
 }
 
 @font-face {
@@ -15,6 +18,9 @@
   src: url('./assets/font/real-text/Real-Text-Ultralight.otf') format('opentype');
   font-weight: 200;
   font-style: normal;
+  ascent-override: 85%;
+  descent-override: 15%;
+  line-gap-override: 0%;
 }
 
 @font-face {
@@ -22,6 +28,9 @@
   src: url('./assets/font/real-text/Real-Text-Extlight.otf') format('opentype');
   font-weight: 250;
   font-style: normal;
+  ascent-override: 85%;
+  descent-override: 15%;
+  line-gap-override: 0%;
 }
 
 @font-face {
@@ -29,6 +38,9 @@
   src: url('./assets/font/real-text/Real-Text-Light.otf') format('opentype');
   font-weight: 300;
   font-style: normal;
+  ascent-override: 85%;
+  descent-override: 15%;
+  line-gap-override: 0%;
 }
 
 @font-face {
@@ -36,6 +48,9 @@
   src: url('./assets/font/real-text/Real-Text-Semilight.otf') format('opentype');
   font-weight: 350;
   font-style: normal;
+  ascent-override: 85%;
+  descent-override: 15%;
+  line-gap-override: 0%;
 }
 
 @font-face {
@@ -43,6 +58,9 @@
   src: url('./assets/font/real-text/Real-Text-Regular.otf') format('opentype');
   font-weight: 400;
   font-style: normal;
+  ascent-override: 85%;
+  descent-override: 15%;
+  line-gap-override: 0%;
 }
 
 @font-face {
@@ -50,6 +68,9 @@
   src: url('./assets/font/real-text/Real-Text-Medium.otf') format('opentype');
   font-weight: 500;
   font-style: normal;
+  ascent-override: 85%;
+  descent-override: 15%;
+  line-gap-override: 0%;
 }
 
 @font-face {
@@ -57,6 +78,9 @@
   src: url('./assets/font/real-text/Real-Text-Demibold.otf') format('opentype');
   font-weight: 600;
   font-style: normal;
+  ascent-override: 85%;
+  descent-override: 15%;
+  line-gap-override: 0%;
 }
 
 @font-face {
@@ -64,6 +88,9 @@
   src: url('./assets/font/real-text/Real-Text-Bold.otf') format('opentype');
   font-weight: 700;
   font-style: normal;
+  ascent-override: 85%;
+  descent-override: 15%;
+  line-gap-override: 0%;
 }
 
 @font-face {
@@ -71,6 +98,9 @@
   src: url('./assets/font/real-text/Real-Text-Extrabold.otf') format('opentype');
   font-weight: 800;
   font-style: normal;
+  ascent-override: 85%;
+  descent-override: 15%;
+  line-gap-override: 0%;
 }
 
 @font-face {
@@ -78,6 +108,9 @@
   src: url('./assets/font/real-text/Real-Text-Black.otf') format('opentype');
   font-weight: 900;
   font-style: normal;
+  ascent-override: 85%;
+  descent-override: 15%;
+  line-gap-override: 0%;
 }
 
 /* --------------------------------------------------
@@ -149,6 +182,27 @@
   --gray-track: #8b8d98;
 
   --color-background: #fff;
+
+  /* Success (Green) */
+  --green-2: #f4fbf6;
+  --green-3: #e9f9ee;
+  --green-6: #a6d9b4;
+  --green-9: #30a46c;
+  --green-11: #18794e;
+
+  /* Warning (Amber) */
+  --amber-2: #fefbe9;
+  --amber-3: #fff7c2;
+  --amber-6: #e4c767;
+  --amber-9: #e6a330;
+  --amber-11: #914d13;
+
+  /* Error (Red) */
+  --red-2: #fff8f8;
+  --red-3: #ffe4e4;
+  --red-6: #f4a8a8;
+  --red-9: #e5484d;
+  --red-11: #c62a2f;
 }
 
 /* Light P3 Wide Gamut Override */
@@ -283,6 +337,27 @@
   --gray-track: #6c6e79;
 
   --color-background: #03020c;
+
+  /* Success (Green) */
+  --green-2: #0e2117;
+  --green-3: #12301e;
+  --green-6: #1e6a3e;
+  --green-9: #30a46c;
+  --green-11: #4cc38a;
+
+  /* Warning (Amber) */
+  --amber-2: #1f1300;
+  --amber-3: #2f1c00;
+  --amber-6: #6f4400;
+  --amber-9: #ffc53d;
+  --amber-11: #ffb224;
+
+  /* Error (Red) */
+  --red-2: #2d0b0e;
+  --red-3: #3b1219;
+  --red-6: #782128;
+  --red-9: #e5484d;
+  --red-11: #ff6369;
 }
 
 /* Dark P3 Wide Gamut Override */

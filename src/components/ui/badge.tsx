@@ -7,14 +7,14 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        solid: 'bg-(--blue-9) text-(--blue-contrast) border-transparent',
-        soft: 'bg-(--blue-a3) text-(--blue-11) border-transparent',
+        solid:   'bg-(--blue-9) text-(--blue-contrast) border-transparent',
+        soft:    'bg-(--blue-a3) text-(--blue-11) border-transparent',
         outline: 'border-(--blue-7) text-(--blue-11) bg-transparent',
         surface: 'bg-(--blue-surface) border-(--blue-a6) text-(--blue-11)',
-        gray: 'bg-(--gray-a3) text-(--gray-11) border-transparent',
-        success: 'bg-green-100 text-green-700 border-transparent dark:bg-green-900/30 dark:text-green-400',
-        warning: 'bg-amber-100 text-amber-700 border-transparent dark:bg-amber-900/30 dark:text-amber-400',
-        error: 'bg-red-100 text-red-700 border-transparent dark:bg-red-900/30 dark:text-red-400',
+        gray:    'bg-(--gray-a3) text-(--gray-11) border-transparent',
+        success: 'bg-(--green-3) text-(--green-11) border-(--green-6)',
+        warning: 'bg-(--amber-3) text-(--amber-11) border-(--amber-6)',
+        error:   'bg-(--red-3) text-(--red-11) border-(--red-6)',
       },
     },
     defaultVariants: {
@@ -25,7 +25,7 @@ const badgeVariants = cva(
 
 export interface BadgeProps
   extends React.HTMLAttributes<HTMLSpanElement>,
-  VariantProps<typeof badgeVariants> { }
+    VariantProps<typeof badgeVariants> {}
 
 function Badge({ className, variant, ...props }: BadgeProps) {
   return (

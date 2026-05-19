@@ -1,6 +1,5 @@
 import * as React from 'react'
 import { RadioGroup as RadioGroupPrimitive } from 'radix-ui'
-import { DotFilledIcon } from '@radix-ui/react-icons'
 import { cn } from '@/lib/utils'
 
 const RadioGroup = React.forwardRef<
@@ -29,23 +28,31 @@ const RadioGroupItem = React.forwardRef<
         ref={ref}
         id={radioId}
         className={cn(
-          'aspect-square h-4 w-4 mt-0.5 rounded-full border border-(--gray-7) text-(--blue-9)',
+          // Size: 18×18px — slightly bigger than before, sits nicely at text-sm baseline
+          'h-[18px] w-[18px] shrink-0 rounded-full border-2 border-(--gray-7)',
           'transition-all duration-200 cursor-pointer',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--blue-9) focus-visible:ring-offset-2',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--blue-9) focus-visible:ring-offset-2 focus-visible:ring-offset-(--color-background)',
           'disabled:cursor-not-allowed disabled:opacity-40',
           'data-[state=checked]:border-(--blue-9)',
+          // Center with first line of label text
+          'mt-[3px]',
           className
         )}
         {...props}
       >
-        <RadioGroupPrimitive.Indicator className="flex items-center justify-center">
-          <DotFilledIcon className="h-4 w-4 fill-(--blue-9) text-(--blue-9)" />
+        {/* Pure CSS circle — no icon, so no padding/metric issues */}
+        <RadioGroupPrimitive.Indicator className="flex h-full w-full items-center justify-center">
+          <div className="h-2 w-2 rounded-full bg-(--blue-9)" />
         </RadioGroupPrimitive.Indicator>
       </RadioGroupPrimitive.Item>
+
       {(label || hint) && (
         <div className="flex flex-col gap-0.5">
           {label && (
-            <label htmlFor={radioId} className="text-sm font-medium text-(--gray-12) cursor-pointer">
+            <label
+              htmlFor={radioId}
+              className="text-sm font-medium leading-none text-(--gray-12) cursor-pointer peer-disabled:cursor-not-allowed peer-disabled:opacity-40"
+            >
               {label}
             </label>
           )}
