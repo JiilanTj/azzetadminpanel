@@ -37,6 +37,7 @@ function PlansPage() {
 
   const [editingPlan, setEditingPlan] = useState<PlanResponse | null>(null)
   const [managingFeaturesPlan, setManagingFeaturesPlan] = useState<PlanResponse | null>(null)
+  const [deletingPlan, setDeletingPlan] = useState<PlanResponse | null>(null)
 
   return (
     <div className="p-6 max-w-[1400px] mx-auto flex flex-col gap-8">
@@ -92,11 +93,7 @@ function PlansPage() {
                     <DropdownMenuItem onClick={() => setManagingFeaturesPlan(plan)}>Manage Features</DropdownMenuItem>
                     <DropdownMenuItem 
                       destructive
-                      onClick={() => {
-                        if (confirm(`Are you sure you want to delete the ${plan.name} plan?`)) {
-                          deletePlan.mutate(plan.id)
-                        }
-                      }}
+                      onClick={() => setDeletingPlan(plan)}
                     >
                       Delete Plan
                     </DropdownMenuItem>
@@ -144,17 +141,30 @@ function PlansPage() {
                 )}
               </div>
 
-              <button 
-                onClick={() => setEditingPlan(plan)}
-                className={cn(
-                  "w-full py-2.5 rounded-lg text-sm font-medium transition-colors border",
-                  plan.tier === 2 
-                    ? "bg-(--blue-9) hover:bg-(--blue-10) text-white border-transparent shadow-sm" 
-                    : "bg-surface hover:bg-(--gray-2) text-(--gray-12) border-(--gray-5)"
-                )}
-              >
-                Edit Plan Details
-              </button>
+              <div className="flex gap-2 w-full mt-auto">
+                <button 
+                  onClick={() => setEditingPlan(plan)}
+                  className={cn(
+                    "flex-1 py-2 rounded-lg text-sm font-medium transition-colors border",
+                    plan.tier === 2 
+                      ? "bg-(--blue-9) hover:bg-(--blue-10) text-white border-transparent shadow-sm" 
+                      : "bg-surface hover:bg-(--gray-2) text-(--gray-12) border-(--gray-5)"
+                  )}
+                >
+                  Edit Plan
+                </button>
+                <button 
+                  onClick={() => setManagingFeaturesPlan(plan)}
+                  className={cn(
+                    "flex-1 py-2 rounded-lg text-sm font-medium transition-colors border",
+                    plan.tier === 2 
+                      ? "bg-(--blue-3) hover:bg-(--blue-4) text-(--blue-11) border-transparent" 
+                      : "bg-(--gray-2) hover:bg-(--gray-3) text-(--gray-11) border-(--gray-5)"
+                  )}
+                >
+                  Features
+                </button>
+              </div>
             </div>
           ))}
         </div>
@@ -163,6 +173,14 @@ function PlansPage() {
       {/* Dialogs controlled by state */}
       <EditPlanDialog plan={editingPlan} onClose={() => setEditingPlan(null)} />
       <ManageFeaturesDialog plan={managingFeaturesPlan} onClose={() => setManagingFeaturesPlan(null)} />
+      <DeleteConfirmDialog
+        plan={deletingPlan}
+        onClose={() => setDeletingPlan(null)}
+        onConfirm={() => {
+          if (deletingPlan) deletePlan.mutate(deletingPlan.id)
+        }}
+        isPending={deletePlan.isPending}
+      />
     </div>
   )
 }
@@ -522,6 +540,68 @@ function ManageFeaturesDialog({ plan, onClose }: { plan: PlanResponse | null, on
         <DialogFooter className="mt-2">
           <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg text-sm font-medium bg-(--gray-3) text-(--gray-12) hover:bg-(--gray-4) transition-colors">
             Close
+          </button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function DeleteConfirmDialog({ 
+  plan, 
+  onClose, 
+  onConfirm,
+  isPending
+}: { 
+  plan: PlanResponse | null
+  onClose: () => void
+  onConfirm: () => void
+  isPending: boolean
+}) {
+  if (!plan) return null
+
+  const handleConfirm = () => {
+    onConfirm()
+    onClose()
+  }
+
+  return (
+    <Dialog open={!!plan} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-sm">
+        <DialogHeader>
+          <DialogTitle>Delete Plan</DialogTitle>
+          <DialogDescription>
+            Apakah kamu yakin ingin menghapus plan <span className="font-semibold text-(--gray-12)">{plan.name}</span>? 
+            Tindakan ini tidak bisa dibatalkan dan akan mempengaruhi semua pelanggan aktif plan ini.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="flex items-center gap-3 p-3 rounded-lg bg-[var(--red-a2)] border border-[var(--red-a5)] mt-2">
+          <div className="flex-shrink-0 w-8 h-8 rounded-full bg-[var(--red-a3)] flex items-center justify-center">
+            <Cross2Icon className="w-4 h-4 text-[var(--red-11)]" />
+          </div>
+          <div className="text-sm">
+            <p className="font-medium text-[var(--red-11)]">Peringatan: Aksi Permanen</p>
+            <p className="text-(--gray-10) text-xs mt-0.5">Plan "{plan.name}" dan seluruh konfigurasi fiturnya akan dihapus.</p>
+          </div>
+        </div>
+
+        <DialogFooter className="mt-4">
+          <DialogClose asChild>
+            <button
+              type="button"
+              className="px-4 py-2 rounded-lg text-sm font-medium border border-(--gray-6) text-(--gray-11) hover:bg-(--gray-3) transition-colors"
+            >
+              Batal
+            </button>
+          </DialogClose>
+          <button
+            type="button"
+            onClick={handleConfirm}
+            disabled={isPending}
+            className="px-4 py-2 rounded-lg text-sm font-medium bg-[var(--red-9)] hover:bg-[var(--red-10)] text-white transition-colors shadow-sm disabled:opacity-50"
+          >
+            {isPending ? 'Menghapus...' : 'Ya, Hapus Plan'}
           </button>
         </DialogFooter>
       </DialogContent>

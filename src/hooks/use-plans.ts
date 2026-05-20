@@ -112,6 +112,7 @@ export function useSetPlanFeature() {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: SetFeatureRequest }) => plansService.setPlanFeature(id, data),
     onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: planKeys.list() })
       queryClient.invalidateQueries({ queryKey: planKeys.detail(variables.id) })
       toast.success('Plan feature updated')
     },
