@@ -1,116 +1,121 @@
 @import "tailwindcss";
 
 /* --------------------------------------------------
-   Real Text Font Declarations
+   Rubik Font Declarations
    -------------------------------------------------- */
-@font-face {
-  font-family: 'Real Text';
-  src: url('./assets/font/real-text/Real-Text-Hairline.otf') format('opentype');
-  font-weight: 100;
-  font-style: normal;
-  ascent-override: 85%;
-  descent-override: 15%;
-  line-gap-override: 0%;
-}
 
+/* Normal styles */
 @font-face {
-  font-family: 'Real Text';
-  src: url('./assets/font/real-text/Real-Text-Ultralight.otf') format('opentype');
-  font-weight: 200;
-  font-style: normal;
-  ascent-override: 85%;
-  descent-override: 15%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: 'Real Text';
-  src: url('./assets/font/real-text/Real-Text-Extlight.otf') format('opentype');
-  font-weight: 250;
-  font-style: normal;
-  ascent-override: 85%;
-  descent-override: 15%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: 'Real Text';
-  src: url('./assets/font/real-text/Real-Text-Light.otf') format('opentype');
+  font-family: 'Rubik';
+  src: url('./assets/font/rubik/Rubik-Light.ttf') format('truetype');
   font-weight: 300;
   font-style: normal;
-  ascent-override: 85%;
-  descent-override: 15%;
-  line-gap-override: 0%;
+  font-display: swap;
 }
 
 @font-face {
-  font-family: 'Real Text';
-  src: url('./assets/font/real-text/Real-Text-Semilight.otf') format('opentype');
-  font-weight: 350;
-  font-style: normal;
-  ascent-override: 85%;
-  descent-override: 15%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: 'Real Text';
-  src: url('./assets/font/real-text/Real-Text-Regular.otf') format('opentype');
+  font-family: 'Rubik';
+  src: url('./assets/font/rubik/Rubik-Regular.ttf') format('truetype');
   font-weight: 400;
   font-style: normal;
-  ascent-override: 85%;
-  descent-override: 15%;
-  line-gap-override: 0%;
+  font-display: swap;
 }
 
 @font-face {
-  font-family: 'Real Text';
-  src: url('./assets/font/real-text/Real-Text-Medium.otf') format('opentype');
+  font-family: 'Rubik';
+  src: url('./assets/font/rubik/Rubik-Medium.ttf') format('truetype');
   font-weight: 500;
   font-style: normal;
-  ascent-override: 85%;
-  descent-override: 15%;
-  line-gap-override: 0%;
+  font-display: swap;
 }
 
 @font-face {
-  font-family: 'Real Text';
-  src: url('./assets/font/real-text/Real-Text-Demibold.otf') format('opentype');
+  font-family: 'Rubik';
+  src: url('./assets/font/rubik/Rubik-SemiBold.ttf') format('truetype');
   font-weight: 600;
   font-style: normal;
-  ascent-override: 85%;
-  descent-override: 15%;
-  line-gap-override: 0%;
+  font-display: swap;
 }
 
 @font-face {
-  font-family: 'Real Text';
-  src: url('./assets/font/real-text/Real-Text-Bold.otf') format('opentype');
+  font-family: 'Rubik';
+  src: url('./assets/font/rubik/Rubik-Bold.ttf') format('truetype');
   font-weight: 700;
   font-style: normal;
-  ascent-override: 85%;
-  descent-override: 15%;
-  line-gap-override: 0%;
+  font-display: swap;
 }
 
 @font-face {
-  font-family: 'Real Text';
-  src: url('./assets/font/real-text/Real-Text-Extrabold.otf') format('opentype');
+  font-family: 'Rubik';
+  src: url('./assets/font/rubik/Rubik-ExtraBold.ttf') format('truetype');
   font-weight: 800;
   font-style: normal;
-  ascent-override: 85%;
-  descent-override: 15%;
-  line-gap-override: 0%;
+  font-display: swap;
 }
 
 @font-face {
-  font-family: 'Real Text';
-  src: url('./assets/font/real-text/Real-Text-Black.otf') format('opentype');
+  font-family: 'Rubik';
+  src: url('./assets/font/rubik/Rubik-Black.ttf') format('truetype');
   font-weight: 900;
   font-style: normal;
-  ascent-override: 85%;
-  descent-override: 15%;
-  line-gap-override: 0%;
+  font-display: swap;
+}
+
+/* Italic styles */
+@font-face {
+  font-family: 'Rubik';
+  src: url('./assets/font/rubik/Rubik-LightItalic.ttf') format('truetype');
+  font-weight: 300;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Rubik';
+  src: url('./assets/font/rubik/Rubik-Italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Rubik';
+  src: url('./assets/font/rubik/Rubik-MediumItalic.ttf') format('truetype');
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Rubik';
+  src: url('./assets/font/rubik/Rubik-SemiBoldItalic.ttf') format('truetype');
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Rubik';
+  src: url('./assets/font/rubik/Rubik-BoldItalic.ttf') format('truetype');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Rubik';
+  src: url('./assets/font/rubik/Rubik-ExtraBoldItalic.ttf') format('truetype');
+  font-weight: 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Rubik';
+  src: url('./assets/font/rubik/Rubik-BlackItalic.ttf') format('truetype');
+  font-weight: 900;
+  font-style: italic;
+  font-display: swap;
 }
 
 /* --------------------------------------------------
@@ -439,7 +444,7 @@ body {
    -------------------------------------------------- */
 @theme {
   /* Default Sans Font */
-  --font-sans: 'Real Text', sans-serif;
+  --font-sans: 'Rubik', sans-serif;
 
   /* Application-wide Background */
   --color-bg-app: var(--color-background);
