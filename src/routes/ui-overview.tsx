@@ -123,9 +123,9 @@ function UIOverviewPage() {
   }
 
   return (
-    <div className="min-h-screen bg-(--color-background) text-(--gray-12) font-sans">
+    <div className="min-h-screen bg-background text-(--gray-12) font-sans">
       {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-(--gray-6) bg-(--color-background)/80 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-(--gray-6) bg-background/80 backdrop-blur-md">
         <div className="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link
