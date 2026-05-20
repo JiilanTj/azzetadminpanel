@@ -88,15 +88,18 @@ export function Sidebar() {
           <button
             onClick={() => toggleGroup(item.to)}
             className={cn(
-              'flex items-center gap-3 w-full rounded-lg text-[13px] font-medium cursor-pointer',
+              'relative flex items-center gap-3 w-full rounded-lg text-[13px] font-medium cursor-pointer',
               'transition-all duration-150',
               collapsed ? 'justify-center h-10 w-10 mx-auto' : 'px-3 h-9',
               active
-                ? 'bg-[#f5f0e8] text-[#1a1a1a] dark:bg-[#2a2520] dark:text-white'
-                : 'text-[#6b7280] hover:bg-[#f9fafb] hover:text-[#1a1a1a] dark:text-[#9ca3af] dark:hover:bg-[#1f1f1f] dark:hover:text-white'
+                ? 'bg-(--gray-3) text-(--gray-12) font-bold'
+                : 'text-(--gray-10) hover:bg-(--gray-2) hover:text-(--gray-12)'
             )}
           >
-            <item.Icon className={cn('h-[18px] w-[18px] shrink-0', active ? 'text-[#1a1a1a] dark:text-white' : 'text-[#9ca3af]')} />
+            {active && (
+              <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-(--blue-9) rounded-r-full" />
+            )}
+            <item.Icon className={cn('h-[18px] w-[18px] shrink-0', active ? 'text-(--gray-12)' : 'text-(--gray-9)')} />
             {!collapsed && (
               <>
                 <span className="flex-1 text-left">{item.label}</span>
@@ -105,7 +108,7 @@ export function Sidebar() {
                     {item.badge}
                   </span>
                 )}
-                <ChevronDownIcon className={cn('h-3.5 w-3.5 text-[#9ca3af] transition-transform', !isExpanded && '-rotate-90')} />
+                <ChevronDownIcon className={cn('h-3.5 w-3.5 text-(--gray-9) transition-transform', !isExpanded && '-rotate-90')} />
               </>
             )}
           </button>
@@ -113,15 +116,18 @@ export function Sidebar() {
           <Link
             to={item.to}
             className={cn(
-              'flex items-center gap-3 rounded-lg text-[13px] font-medium',
+              'relative flex items-center gap-3 rounded-lg text-[13px] font-medium',
               'transition-all duration-150',
               collapsed ? 'justify-center h-10 w-10 mx-auto' : 'px-3 h-9',
               active
-                ? 'bg-[#f5f0e8] text-[#1a1a1a] dark:bg-[#2a2520] dark:text-white'
-                : 'text-[#6b7280] hover:bg-[#f9fafb] hover:text-[#1a1a1a] dark:text-[#9ca3af] dark:hover:bg-[#1f1f1f] dark:hover:text-white'
+                ? 'bg-(--gray-3) text-(--gray-12) font-bold'
+                : 'text-(--gray-10) hover:bg-(--gray-2) hover:text-(--gray-12)'
             )}
           >
-            <item.Icon className={cn('h-[18px] w-[18px] shrink-0', active ? 'text-[#1a1a1a] dark:text-white' : 'text-[#9ca3af]')} />
+            {active && (
+              <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-(--blue-9) rounded-r-full" />
+            )}
+            <item.Icon className={cn('h-[18px] w-[18px] shrink-0', active ? 'text-(--gray-12)' : 'text-(--gray-9)')} />
             {!collapsed && (
               <>
                 <span className="flex-1 text-left">{item.label}</span>
@@ -137,22 +143,25 @@ export function Sidebar() {
 
         {/* Sub-items */}
         {hasChildren && isExpanded && !collapsed && (
-          <div className="mt-0.5 ml-[30px] flex flex-col gap-0.5">
-            {item.children!.map(child => {
+          <div className="mt-1 ml-[22px] flex flex-col relative">
+            <div className="absolute left-0 top-0 bottom-[16px] w-[1px] bg-(--gray-5)" />
+            {item.children!.map((child) => {
               const childActive = currentPath === child.to
               return (
-                <Link
-                  key={child.to}
-                  to={child.to}
-                  className={cn(
-                    'flex items-center gap-2 px-3 h-8 rounded-lg text-[13px] transition-colors',
-                    childActive
-                      ? 'text-[#1a1a1a] font-medium dark:text-white'
-                      : 'text-[#9ca3af] hover:text-[#6b7280] dark:hover:text-[#d1d5db]'
-                  )}
-                >
-                  {child.label}
-                </Link>
+                <div key={child.to} className="relative flex items-center">
+                  <div className="absolute left-0 top-1/2 w-3 h-[1px] bg-(--gray-5)" />
+                  <Link
+                    to={child.to}
+                    className={cn(
+                      'flex items-center gap-2 pl-5 pr-3 h-8 rounded-lg text-[13px] w-full transition-colors',
+                      childActive
+                        ? 'text-(--gray-12) font-semibold'
+                        : 'text-(--gray-9) hover:text-(--gray-12)'
+                    )}
+                  >
+                    {child.label}
+                  </Link>
+                </div>
               )
             })}
           </div>
@@ -193,14 +202,17 @@ export function Sidebar() {
               key={item.to}
               to={item.to}
               className={cn(
-                'flex items-center gap-3 px-3 h-9 rounded-lg text-[13px] font-medium',
+                'relative flex items-center gap-3 px-3 h-9 rounded-lg text-[13px] font-medium',
                 'transition-all duration-150',
                 active
-                  ? 'bg-[#f5f0e8] text-[#1a1a1a] dark:bg-[#2a2520] dark:text-white'
-                  : 'text-[#6b7280] hover:bg-[#f9fafb] hover:text-[#1a1a1a] dark:text-[#9ca3af] dark:hover:bg-[#1f1f1f] dark:hover:text-white'
+                  ? 'bg-(--gray-3) text-(--gray-12) font-bold'
+                  : 'text-(--gray-10) hover:bg-(--gray-2) hover:text-(--gray-12)'
               )}
             >
-              <item.Icon className={cn('h-[18px] w-[18px] shrink-0', active ? 'text-[#1a1a1a] dark:text-white' : 'text-[#9ca3af]')} />
+              {active && (
+                <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-(--blue-9) rounded-r-full" />
+              )}
+              <item.Icon className={cn('h-[18px] w-[18px] shrink-0', active ? 'text-(--gray-12)' : 'text-(--gray-9)')} />
               {item.label}
             </Link>
           )
