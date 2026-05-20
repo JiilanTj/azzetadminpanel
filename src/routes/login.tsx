@@ -45,7 +45,7 @@ const totpSchema = z.object({
 })
 
 type LoginForm = z.infer<typeof loginSchema>
-type TotpForm  = z.infer<typeof totpSchema>
+type TotpForm = z.infer<typeof totpSchema>
 
 // ---- Step type -------------------------------------------------
 
@@ -86,15 +86,15 @@ function LoginPage() {
   const navigate = useNavigate()
   const { setAuth } = useAuthStore()
 
-  const [step, setStep]           = useState<Step>('credentials')
-  const [mfaToken, setMfaToken]   = useState('')
-  const [qrCode, setQrCode]       = useState('')
-  const [secret, setSecret]       = useState('')
+  const [step, setStep] = useState<Step>('credentials')
+  const [mfaToken, setMfaToken] = useState('')
+  const [qrCode, setQrCode] = useState('')
+  const [secret, setSecret] = useState('')
   const [showPassword, setShowPassword] = useState(false)
 
-  const loginMutation      = useLogin()
-  const mfaVerifyMutation  = useMfaVerify()
-  const mfaSetupMutation   = useMfaSetup()
+  const loginMutation = useLogin()
+  const mfaVerifyMutation = useMfaVerify()
+  const mfaSetupMutation = useMfaSetup()
   const mfaConfirmMutation = useMfaConfirm()
 
   // ---- Step 1 form ----
@@ -174,7 +174,7 @@ function LoginPage() {
   // ---- Render ----
 
   return (
-    <div className="min-h-screen flex bg-(--color-background)">
+    <div className="min-h-screen flex bg-background">
 
       {/* ===================================================== */}
       {/* LEFT — branded panel                                   */}
@@ -194,9 +194,9 @@ function LoginPage() {
             backgroundSize: '40px 40px',
           }} />
 
-        <MetricCard label="Monthly Revenue" value="$2.4M"   change="↑ 12.4% vs last month"   positive className="top-[22%] right-[8%]" />
-        <MetricCard label="Active Users"    value="1,247"   change="↑ 84 new this week"       positive className="top-[43%] right-[8%]" />
-        <MetricCard label="System Uptime"   value="99.98%"  change="All systems operational"  positive className="top-[64%] right-[8%]" />
+        <MetricCard label="Monthly Revenue" value="$2.4M" change="↑ 12.4% vs last month" positive className="top-[22%] right-[8%]" />
+        <MetricCard label="Active Users" value="1,247" change="↑ 84 new this week" positive className="top-[43%] right-[8%]" />
+        <MetricCard label="System Uptime" value="99.98%" change="All systems operational" positive className="top-[64%] right-[8%]" />
 
         <div className="relative z-10 flex flex-col h-full px-12 py-10">
           <div className="flex items-center gap-3">

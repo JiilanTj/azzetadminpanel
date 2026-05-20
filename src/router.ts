@@ -5,7 +5,8 @@ import { loginRoute } from './routes/login'
 import { authedLayout } from './routes/_authed'
 import { dashboardRoute } from './routes/dashboard'
 import { uiOverviewRoute } from './routes/ui-overview'
-import { usersRoute, billingRoute, plansRoute, settingsRoute } from './routes/_stubs'
+import { plansRoute } from './routes/plans'
+import { usersRoute, billingRoute, settingsRoute } from './routes/_stubs'
 
 const routeTree = rootRoute.addChildren([
   // Public routes

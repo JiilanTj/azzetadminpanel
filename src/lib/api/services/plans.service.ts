@@ -1,7 +1,6 @@
 import { apiClient } from '../client'
 import type { APIResponse } from '../types/shared.types'
 import type {
-  PlanListResponse,
   PlanResponse,
   CreatePlanRequest,
   UpdatePlanRequest,
@@ -17,7 +16,7 @@ export const plansService = {
   getPlans: () =>
     apiClient
       .get('admin/plans')
-      .json<APIResponse<PlanListResponse[]>>()
+      .json<APIResponse<PlanResponse[]>>()
       .then(r => r.data),
 
   /**

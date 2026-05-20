@@ -22,11 +22,6 @@ export const billingRoute = createRoute({
   component: () => <ComingSoon title="Billing" />,
 })
 
-export const plansRoute = createRoute({
-  getParentRoute: () => authedLayout,
-  path: '/plans',
-  component: () => <ComingSoon title="Plans" />,
-})
 
 export const settingsRoute = createRoute({
   getParentRoute: () => authedLayout,
