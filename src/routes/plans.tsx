@@ -481,7 +481,7 @@ function ManageFeaturesDialog({ plan, onClose }: { plan: PlanResponse | null, on
                   <select 
                     name="feature_type" 
                     value={featureType}
-                    onChange={(e) => setFeatureType(e.target.value as any)}
+                    onChange={(e) => setFeatureType(e.target.value as 'boolean' | 'quota' | 'tier')}
                     className="w-full h-9 rounded-md border border-(--gray-6) bg-transparent px-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-(--blue-9)"
                   >
                     <option value="boolean">Boolean</option>

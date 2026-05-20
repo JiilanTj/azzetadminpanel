@@ -92,7 +92,7 @@ function DashboardPage() {
                   <Tooltip
                     cursor={{ fill: 'var(--color-gray-3)' }}
                     contentStyle={{ borderRadius: '8px', border: '1px solid var(--color-gray-4)', backgroundColor: 'var(--color-surface)', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                    formatter={(value: any, name: any) => [formatIDR(Number(value)), String(name).charAt(0).toUpperCase() + String(name).slice(1)]}
+                    formatter={(value: number | string, name: string) => [formatIDR(Number(value)), String(name).charAt(0).toUpperCase() + String(name).slice(1)]}
                   />
                   <Bar dataKey="basic" stackId="a" fill="#f59e0b" radius={[0, 0, 4, 4]} />
                   <Bar dataKey="pro" stackId="a" fill="#10b981" />
@@ -208,7 +208,7 @@ function DashboardPage() {
                   <Tooltip
                     contentStyle={{ borderRadius: '8px', border: '1px solid var(--color-gray-4)', backgroundColor: 'var(--color-surface)', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)', fontSize: '12px' }}
                     itemStyle={{ color: 'var(--color-gray-12)' }}
-                    formatter={(val: any, name: any) => [`${val}%`, name]}
+                    formatter={(val: number | string, name: string) => [`${val}%`, name]}
                   />
                 </PieChart>
               </ResponsiveContainer>
@@ -260,7 +260,7 @@ function DashboardPage() {
                     </Pie>
                     <Tooltip
                       contentStyle={{ borderRadius: '8px', border: '1px solid var(--color-gray-4)', backgroundColor: 'var(--color-surface)', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)', fontSize: '12px', zIndex: 50 }}
-                      formatter={(val: any, name: any) => [`${val}%`, name]}
+                      formatter={(val: number | string, name: string) => [`${val}%`, name]}
                     />
                   </PieChart>
                 </ResponsiveContainer>
