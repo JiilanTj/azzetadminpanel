@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
 /* --------------------------------------------------
    Rubik Font Declarations
    -------------------------------------------------- */
@@ -186,7 +187,8 @@
   --gray-indicator: #8b8d98;
   --gray-track: #8b8d98;
 
-  --color-background: #fff;
+  --color-background: #f3f3f3;
+  --color-surface: #ffffff;
 
   /* Success (Green) */
   --green-2: #f4fbf6;
@@ -341,7 +343,8 @@
   --gray-indicator: #6c6e79;
   --gray-track: #6c6e79;
 
-  --color-background: #03020c;
+  --color-background: #0a0a0a;
+  --color-surface: #141414;
 
   /* Success (Green) */
   --green-2: #0e2117;
@@ -447,7 +450,11 @@ body {
   --font-sans: 'Rubik', sans-serif;
 
   /* Application-wide Background */
-  --color-bg-app: var(--color-background);
+  --color-background: var(--color-background);
+  --color-surface: var(--color-surface);
+  
+  /* Radii */
+  --radius-surface: 12px;
 
   /* Blue Accent Colors */
   --color-blue-1: var(--blue-1);

@@ -1,4 +1,5 @@
-import { useNavigate, Link, useRouterState } from '@tanstack/react-router'
+import { useState } from 'react'
+import { Link, useRouterState } from '@tanstack/react-router'
 import {
   DashboardIcon,
   PersonIcon,
@@ -6,100 +7,240 @@ import {
   LayersIcon,
   GearIcon,
   ExitIcon,
+  ChevronDownIcon,
+  DoubleArrowLeftIcon,
+  DoubleArrowRightIcon,
+  ChatBubbleIcon,
+  ReaderIcon,
 } from '@radix-ui/react-icons'
+import { useNavigate } from '@tanstack/react-router'
 import { useAuthStore } from '@/stores/auth.store'
 import { useLogout } from '@/hooks/use-admin-auth'
 import { cn } from '@/lib/utils'
 import logoSvg from '@/assets/logo.svg'
 
-const NAV_ITEMS = [
-  { to: '/dashboard', label: 'Dashboard', Icon: DashboardIcon },
-  { to: '/users',     label: 'Users',      Icon: PersonIcon    },
-  { to: '/billing',   label: 'Billing',    Icon: CardStackIcon },
-  { to: '/plans',     label: 'Plans',      Icon: LayersIcon    },
-  { to: '/settings',  label: 'Settings',   Icon: GearIcon      },
-] as const
+// -------------------------------------------------------
+// Navigation definition
+// -------------------------------------------------------
+
+interface NavItem {
+  to: string
+  label: string
+  Icon: React.ComponentType<{ className?: string }>
+  badge?: string
+  children?: { to: string; label: string }[]
+}
+
+const NAV_ITEMS: NavItem[] = [
+  { to: '/dashboard', label: 'Dashboard',  Icon: DashboardIcon },
+  { to: '/users',     label: 'Users',       Icon: PersonIcon    },
+  {
+    to: '/billing',
+    label: 'Billing',
+    Icon: CardStackIcon,
+    children: [
+      { to: '/billing',      label: 'Overview' },
+      { to: '/billing/invoices', label: 'Invoices' },
+      { to: '/billing/history',  label: 'History' },
+    ],
+  },
+  { to: '/plans',     label: 'Plans',       Icon: LayersIcon    },
+  { to: '/settings',  label: 'Settings',    Icon: GearIcon      },
+]
+
+const BOTTOM_ITEMS: NavItem[] = [
+  { to: '/docs',    label: 'Documentation', Icon: ReaderIcon    },
+  { to: '/support', label: 'Support',       Icon: ChatBubbleIcon },
+]
+
+// -------------------------------------------------------
+// Sidebar
+// -------------------------------------------------------
 
 export function Sidebar() {
-  const { admin } = useAuthStore()
+  useAuthStore()
   const navigate = useNavigate()
   const logoutMutation = useLogout()
   const currentPath = useRouterState({ select: s => s.location.pathname })
+  const [collapsed, setCollapsed] = useState(false)
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({})
 
   const handleLogout = async () => {
     await logoutMutation.mutateAsync()
     navigate({ to: '/login' })
   }
 
+  const toggleGroup = (key: string) => {
+    setExpandedGroups(prev => ({ ...prev, [key]: !prev[key] }))
+  }
+
+  const isActive = (to: string) => currentPath === to || currentPath.startsWith(to + '/')
+
+  const renderNavItem = (item: NavItem) => {
+    const active = isActive(item.to)
+    const hasChildren = item.children && item.children.length > 0
+    const isExpanded = expandedGroups[item.to] || active
+
+    return (
+      <div key={item.to}>
+        {/* Main item */}
+        {hasChildren ? (
+          <button
+            onClick={() => toggleGroup(item.to)}
+            className={cn(
+              'flex items-center gap-3 w-full rounded-lg text-[13px] font-medium cursor-pointer',
+              'transition-all duration-150',
+              collapsed ? 'justify-center h-10 w-10 mx-auto' : 'px-3 h-9',
+              active
+                ? 'bg-[#f5f0e8] text-[#1a1a1a] dark:bg-[#2a2520] dark:text-white'
+                : 'text-[#6b7280] hover:bg-[#f9fafb] hover:text-[#1a1a1a] dark:text-[#9ca3af] dark:hover:bg-[#1f1f1f] dark:hover:text-white'
+            )}
+          >
+            <item.Icon className={cn('h-[18px] w-[18px] shrink-0', active ? 'text-[#1a1a1a] dark:text-white' : 'text-[#9ca3af]')} />
+            {!collapsed && (
+              <>
+                <span className="flex-1 text-left">{item.label}</span>
+                {item.badge && (
+                  <span className="text-[10px] font-semibold bg-[#e8f5e9] text-[#2e7d32] dark:bg-[#1b3a1b] dark:text-[#66bb6a] px-1.5 py-0.5 rounded-full">
+                    {item.badge}
+                  </span>
+                )}
+                <ChevronDownIcon className={cn('h-3.5 w-3.5 text-[#9ca3af] transition-transform', !isExpanded && '-rotate-90')} />
+              </>
+            )}
+          </button>
+        ) : (
+          <Link
+            to={item.to}
+            className={cn(
+              'flex items-center gap-3 rounded-lg text-[13px] font-medium',
+              'transition-all duration-150',
+              collapsed ? 'justify-center h-10 w-10 mx-auto' : 'px-3 h-9',
+              active
+                ? 'bg-[#f5f0e8] text-[#1a1a1a] dark:bg-[#2a2520] dark:text-white'
+                : 'text-[#6b7280] hover:bg-[#f9fafb] hover:text-[#1a1a1a] dark:text-[#9ca3af] dark:hover:bg-[#1f1f1f] dark:hover:text-white'
+            )}
+          >
+            <item.Icon className={cn('h-[18px] w-[18px] shrink-0', active ? 'text-[#1a1a1a] dark:text-white' : 'text-[#9ca3af]')} />
+            {!collapsed && (
+              <>
+                <span className="flex-1 text-left">{item.label}</span>
+                {item.badge && (
+                  <span className="text-[10px] font-semibold bg-[#e8f5e9] text-[#2e7d32] dark:bg-[#1b3a1b] dark:text-[#66bb6a] px-1.5 py-0.5 rounded-full">
+                    {item.badge}
+                  </span>
+                )}
+              </>
+            )}
+          </Link>
+        )}
+
+        {/* Sub-items */}
+        {hasChildren && isExpanded && !collapsed && (
+          <div className="mt-0.5 ml-[30px] flex flex-col gap-0.5">
+            {item.children!.map(child => {
+              const childActive = currentPath === child.to
+              return (
+                <Link
+                  key={child.to}
+                  to={child.to}
+                  className={cn(
+                    'flex items-center gap-2 px-3 h-8 rounded-lg text-[13px] transition-colors',
+                    childActive
+                      ? 'text-[#1a1a1a] font-medium dark:text-white'
+                      : 'text-[#9ca3af] hover:text-[#6b7280] dark:hover:text-[#d1d5db]'
+                  )}
+                >
+                  {child.label}
+                </Link>
+              )
+            })}
+          </div>
+        )}
+      </div>
+    )
+  }
+
   return (
     <aside
-      className="flex flex-col w-[240px] shrink-0 h-full border-r border-(--gray-4)"
-      style={{ background: 'var(--color-surface, var(--gray-1))' }}
+      className={cn(
+        'flex flex-col shrink-0 h-full border-r transition-all duration-200',
+        'border-[#f0f0f0] dark:border-[#2a2a2a]',
+        'bg-(--color-surface)',
+        collapsed ? 'w-[68px]' : 'w-[240px]'
+      )}
     >
       {/* Logo */}
-      <div className="flex items-center gap-2.5 px-5 h-16 border-b border-(--gray-4)">
-        <img src={logoSvg} alt="Azzet" className="h-7 w-7" />
-        <div>
-          <p className="text-sm font-bold text-(--gray-12) leading-none">Azzet OS</p>
-          <p className="text-[10px] text-(--gray-9) leading-none mt-0.5">Admin Panel</p>
-        </div>
+      <div className={cn('flex items-center h-14', collapsed ? 'justify-center px-2' : 'gap-2.5 px-5')}>
+        <img src={logoSvg} alt="Azzet" className="h-7 w-7 shrink-0" />
+        {!collapsed && (
+          <span className="text-[15px] font-bold text-[#1a1a1a] dark:text-white tracking-tight">Azzet</span>
+        )}
       </div>
 
-      {/* Navigation */}
-      <nav className="flex-1 px-3 py-4 flex flex-col gap-0.5 overflow-y-auto">
-        <p className="px-2 mb-2 text-[10px] font-semibold tracking-wider text-(--gray-9) uppercase">
-          Management
-        </p>
-        {NAV_ITEMS.map(({ to, label, Icon }) => {
-          const isActive = currentPath === to || currentPath.startsWith(to + '/')
+      {/* Main nav */}
+      <nav className={cn('flex-1 flex flex-col gap-0.5 overflow-y-auto', collapsed ? 'px-2 py-3' : 'px-3 py-3')}>
+        {NAV_ITEMS.map(renderNavItem)}
+      </nav>
+
+      {/* Bottom section */}
+      <div className={cn('flex flex-col gap-0.5 border-t border-[#f0f0f0] dark:border-[#2a2a2a]', collapsed ? 'px-2 py-3' : 'px-3 py-3')}>
+        {/* Bottom nav items */}
+        {!collapsed && BOTTOM_ITEMS.map(item => {
+          const active = isActive(item.to)
           return (
             <Link
-              key={to}
-              to={to}
+              key={item.to}
+              to={item.to}
               className={cn(
-                'flex items-center gap-3 px-3 h-9 rounded-lg text-sm font-medium',
-                'transition-all duration-150 cursor-pointer',
-                isActive
-                  ? 'bg-(--blue-3) text-(--blue-11)'
-                  : 'text-(--gray-11) hover:bg-(--gray-3) hover:text-(--gray-12)'
+                'flex items-center gap-3 px-3 h-9 rounded-lg text-[13px] font-medium',
+                'transition-all duration-150',
+                active
+                  ? 'bg-[#f5f0e8] text-[#1a1a1a] dark:bg-[#2a2520] dark:text-white'
+                  : 'text-[#6b7280] hover:bg-[#f9fafb] hover:text-[#1a1a1a] dark:text-[#9ca3af] dark:hover:bg-[#1f1f1f] dark:hover:text-white'
               )}
             >
-              <Icon className={cn('h-4 w-4 shrink-0', isActive ? 'text-(--blue-11)' : 'text-(--gray-9)')} />
-              {label}
-              {isActive && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-(--blue-9)" />}
+              <item.Icon className={cn('h-[18px] w-[18px] shrink-0', active ? 'text-[#1a1a1a] dark:text-white' : 'text-[#9ca3af]')} />
+              {item.label}
             </Link>
           )
         })}
-      </nav>
 
-      {/* Admin profile + logout */}
-      <div className="px-3 py-4 border-t border-(--gray-4)">
-        {admin && (
-          <div className="flex items-center gap-2.5 px-2 py-2 rounded-lg mb-2">
-            <div
-              className="h-8 w-8 rounded-full shrink-0 flex items-center justify-center text-xs font-bold text-white"
-              style={{ background: 'linear-gradient(135deg, #3b82f6, #6366f1)' }}
-            >
-              {admin.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-xs font-semibold text-(--gray-12) truncate leading-none mb-0.5">{admin.name}</p>
-              <p className="text-[10px] text-(--gray-9) leading-none">{admin.role}</p>
-            </div>
-          </div>
-        )}
+
+        {/* Logout */}
         <button
           id="sidebar-logout-btn"
           onClick={handleLogout}
           disabled={logoutMutation.isPending}
           className={cn(
-            'flex items-center gap-3 px-3 h-9 w-full rounded-lg text-sm font-medium',
-            'text-(--gray-11) hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 dark:hover:text-red-400',
-            'transition-all duration-150 cursor-pointer'
+            'flex items-center gap-3 rounded-lg text-[13px] font-medium',
+            'text-[#6b7280] hover:bg-red-50 hover:text-red-500 dark:text-[#9ca3af] dark:hover:bg-red-950/30 dark:hover:text-red-400',
+            'transition-all duration-150 cursor-pointer mt-1',
+            collapsed ? 'justify-center h-10 w-10 mx-auto' : 'px-3 h-9 w-full'
           )}
         >
-          <ExitIcon className="h-4 w-4 shrink-0" />
-          {logoutMutation.isPending ? 'Signing out…' : 'Sign out'}
+          <ExitIcon className="h-[18px] w-[18px] shrink-0" />
+          {!collapsed && (logoutMutation.isPending ? 'Signing out…' : 'Sign out')}
+        </button>
+
+        {/* Collapse toggle */}
+        <button
+          onClick={() => setCollapsed(prev => !prev)}
+          className={cn(
+            'flex items-center gap-3 rounded-lg text-[12px] font-medium',
+            'text-[#9ca3af] hover:text-[#6b7280] dark:hover:text-[#d1d5db]',
+            'transition-all duration-150 cursor-pointer mt-1',
+            collapsed ? 'justify-center h-10 w-10 mx-auto' : 'px-3 h-8 w-full'
+          )}
+        >
+          {collapsed ? (
+            <DoubleArrowRightIcon className="h-3.5 w-3.5 shrink-0" />
+          ) : (
+            <>
+              <DoubleArrowLeftIcon className="h-3.5 w-3.5 shrink-0" />
+              <span>Collapse sidebar</span>
+            </>
+          )}
         </button>
       </div>
     </aside>
