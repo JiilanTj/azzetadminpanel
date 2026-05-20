@@ -35,10 +35,10 @@ import {
   TrashIcon,
   ArrowLeftIcon,
 } from '@radix-ui/react-icons'
-import { rootRoute } from './__root'
+import { authedLayout } from './_authed'
 
 export const uiOverviewRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => authedLayout,
   path: '/ui-overview',
   component: UIOverviewPage,
 })

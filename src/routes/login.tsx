@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { QRCodeSVG } from 'qrcode.react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod/v4'
@@ -17,12 +18,14 @@ import { Button, Checkbox } from '@/components/ui'
 import { cn } from '@/lib/utils'
 import { rootRoute } from './__root'
 import { useLogin, useMfaVerify, useMfaSetup, useMfaConfirm } from '@/hooks/use-admin-auth'
+import { authMiddleware } from '@/middleware/auth.middleware'
 import { useAuthStore } from '@/stores/auth.store'
 import logoSvg from '@/assets/logo.svg'
 
 export const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/login',
+  beforeLoad: authMiddleware.requireGuest,
   component: LoginPage,
 })
 
@@ -137,7 +140,7 @@ function LoginPage() {
   const onMfaVerify = handleTotpSubmit(async ({ code }) => {
     const data = await mfaVerifyMutation.mutateAsync({ mfa_token: mfaToken, code })
     setAuth(data.access_token, data.admin)
-    navigate({ to: '/' })
+    navigate({ to: '/dashboard' })
   })
 
   const onMfaSetupProceed = () => {
@@ -148,7 +151,7 @@ function LoginPage() {
   const onMfaConfirm = handleTotpSubmit(async ({ code }) => {
     const data = await mfaConfirmMutation.mutateAsync({ code })
     setAuth(data.access_token, data.admin)
-    navigate({ to: '/' })
+    navigate({ to: '/dashboard' })
   })
 
   const isLoading =
@@ -376,13 +379,16 @@ function LoginPage() {
                 </p>
               </div>
 
-              {/* QR Code */}
+              {/* QR Code — generated locally, secret never leaves the browser */}
               <div className="flex flex-col items-center mb-6 p-6 rounded-2xl border border-(--gray-5) bg-(--gray-2)">
-                <img
-                  src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(qrCode)}`}
-                  alt="MFA QR code"
-                  className="h-40 w-40 rounded-lg mb-4"
-                />
+                <div className="p-3 rounded-xl bg-white mb-4">
+                  <QRCodeSVG
+                    value={qrCode}
+                    size={152}
+                    level="M"
+                    includeMargin={false}
+                  />
+                </div>
                 <p className="text-xs text-(--gray-9) mb-1">Or enter the secret manually:</p>
                 <code className="text-xs font-mono bg-(--gray-3) px-3 py-1.5 rounded-lg text-(--gray-12) tracking-wider select-all">
                   {secret}
