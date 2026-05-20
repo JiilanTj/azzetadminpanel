@@ -32,25 +32,25 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { to: '/dashboard', label: 'Dashboard',  Icon: DashboardIcon },
-  { to: '/users',     label: 'Users',       Icon: PersonIcon    },
+  { to: '/dashboard', label: 'Dashboard', Icon: DashboardIcon },
+  { to: '/users', label: 'Users', Icon: PersonIcon },
   {
     to: '/billing',
     label: 'Billing',
     Icon: CardStackIcon,
     children: [
-      { to: '/billing',      label: 'Overview' },
+      { to: '/billing', label: 'Overview' },
       { to: '/billing/invoices', label: 'Invoices' },
-      { to: '/billing/history',  label: 'History' },
+      { to: '/billing/history', label: 'History' },
     ],
   },
-  { to: '/plans',     label: 'Plans',       Icon: LayersIcon    },
-  { to: '/settings',  label: 'Settings',    Icon: GearIcon      },
+  { to: '/plans', label: 'Plans', Icon: LayersIcon },
+  { to: '/settings', label: 'Settings', Icon: GearIcon },
 ]
 
 const BOTTOM_ITEMS: NavItem[] = [
-  { to: '/docs',    label: 'Documentation', Icon: ReaderIcon    },
-  { to: '/support', label: 'Support',       Icon: ChatBubbleIcon },
+  { to: '/docs', label: 'Documentation', Icon: ReaderIcon },
+  { to: '/support', label: 'Support', Icon: ChatBubbleIcon },
 ]
 
 // -------------------------------------------------------
@@ -144,12 +144,12 @@ export function Sidebar() {
         {/* Sub-items */}
         {hasChildren && isExpanded && !collapsed && (
           <div className="mt-1 ml-[22px] flex flex-col relative">
-            <div className="absolute left-0 top-0 bottom-[16px] w-[1px] bg-(--gray-5)" />
+            <div className="absolute left-0 top-0 bottom-[16px] w-px bg-(--gray-5)" />
             {item.children!.map((child) => {
               const childActive = currentPath === child.to
               return (
                 <div key={child.to} className="relative flex items-center">
-                  <div className="absolute left-0 top-1/2 w-3 h-[1px] bg-(--gray-5)" />
+                  <div className="absolute left-0 top-1/2 w-3 h-px bg-(--gray-5)" />
                   <Link
                     to={child.to}
                     className={cn(
@@ -175,7 +175,7 @@ export function Sidebar() {
       className={cn(
         'flex flex-col shrink-0 h-full border-r transition-all duration-200',
         'border-[#f0f0f0] dark:border-[#2a2a2a]',
-        'bg-(--color-surface)',
+        'bg-surface',
         collapsed ? 'w-[68px]' : 'w-[240px]'
       )}
     >
