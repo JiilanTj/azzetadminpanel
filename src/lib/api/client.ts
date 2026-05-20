@@ -5,8 +5,6 @@ export const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8080/a
 
 // -------------------------------------------------------
 // Token-refresh queue
-// Prevents multiple concurrent requests all trying to
-// refresh the token at once.
 // -------------------------------------------------------
 
 let _isRefreshing = false
@@ -25,7 +23,6 @@ async function doRefresh(): Promise<string> {
 
   _isRefreshing = true
   try {
-    // Lazy import breaks the circular dep: store → client → store
     const { useAuthStore } = await import('@/stores/auth.store')
 
     const res = await ky
@@ -48,8 +45,11 @@ async function doRefresh(): Promise<string> {
 }
 
 // -------------------------------------------------------
-// Authenticated ky instance (ky v2 API)
-// Hooks receive a state object: { request, options, response, retryCount }
+// NOTE: ky v2 auto-populates HTTPError.data with the
+// parsed JSON response body when you call .json() on the
+// ResponsePromise. DO NOT use err.response.clone().json()
+// in catch handlers — the stream is already consumed.
+// Use err.data directly instead.
 // -------------------------------------------------------
 
 export const apiClient = ky.create({
@@ -59,7 +59,6 @@ export const apiClient = ky.create({
   retry: 0,
   hooks: {
     beforeRequest: [
-      // ky v2: hook receives { request, options }
       async ({ request }) => {
         const { useAuthStore } = await import('@/stores/auth.store')
         const token = useAuthStore.getState().accessToken
@@ -69,8 +68,6 @@ export const apiClient = ky.create({
       },
     ],
     afterResponse: [
-      // ky v2: hook receives { request, options, response, retryCount }
-      // Return ky.retry() to transparently retry with a new request
       async ({ request, response, retryCount }) => {
         const isAuth401 =
           response.status === 401 &&
@@ -84,7 +81,6 @@ export const apiClient = ky.create({
           const newToken = await doRefresh()
           const headers = new Headers(request.headers)
           headers.set('Authorization', `Bearer ${newToken}`)
-          // ky v2 pattern: use ky.retry() to trigger a retry
           return ky.retry({ request: new Request(request, { headers }), code: 'TOKEN_REFRESHED' })
         } catch {
           return response
@@ -93,10 +89,6 @@ export const apiClient = ky.create({
     ],
   },
 })
-
-// -------------------------------------------------------
-// Public ky instance (no auth — login, refresh, etc.)
-// -------------------------------------------------------
 
 export const publicClient = ky.create({
   prefix: BASE_URL,
