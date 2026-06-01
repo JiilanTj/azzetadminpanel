@@ -12,10 +12,12 @@ import {
   DoubleArrowRightIcon,
   ChatBubbleIcon,
   ReaderIcon,
+  FileTextIcon,
 } from '@radix-ui/react-icons'
 import { useNavigate } from '@tanstack/react-router'
 import { useAuthStore } from '@/stores/auth.store'
 import { useLogout } from '@/hooks/use-admin-auth'
+import { useClaimStats } from '@/hooks/use-claims'
 import { cn } from '@/lib/utils'
 import logoSvg from '@/assets/logo.svg'
 
@@ -31,7 +33,12 @@ interface NavItem {
   children?: { to: string; label: string }[]
 }
 
-const NAV_ITEMS: NavItem[] = [
+function useNavItems(): NavItem[] {
+  const { data: claimStats } = useClaimStats()
+  const pendingBadge =
+    claimStats && claimStats.pending > 0 ? String(claimStats.pending) : undefined
+
+  return [
   { to: '/dashboard', label: 'Dashboard', Icon: DashboardIcon },
   { to: '/users', label: 'Users', Icon: PersonIcon },
   {
@@ -45,8 +52,10 @@ const NAV_ITEMS: NavItem[] = [
     ],
   },
   { to: '/plans', label: 'Plans', Icon: LayersIcon },
+  { to: '/claims', label: 'Claims', Icon: FileTextIcon, badge: pendingBadge },
   { to: '/settings', label: 'Settings', Icon: GearIcon },
 ]
+}
 
 const BOTTOM_ITEMS: NavItem[] = [
   { to: '/docs', label: 'Documentation', Icon: ReaderIcon },
@@ -61,6 +70,7 @@ export function Sidebar() {
   useAuthStore()
   const navigate = useNavigate()
   const logoutMutation = useLogout()
+  const navItems = useNavItems()
   const currentPath = useRouterState({ select: s => s.location.pathname })
   const [collapsed, setCollapsed] = useState(false)
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({})
@@ -189,7 +199,7 @@ export function Sidebar() {
 
       {/* Main nav */}
       <nav className={cn('flex-1 flex flex-col gap-0.5 overflow-y-auto', collapsed ? 'px-2 py-3' : 'px-3 py-3')}>
-        {NAV_ITEMS.map(renderNavItem)}
+        {navItems.map(renderNavItem)}
       </nav>
 
       {/* Bottom section */}

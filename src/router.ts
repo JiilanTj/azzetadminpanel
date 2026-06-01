@@ -6,6 +6,8 @@ import { authedLayout } from './routes/_authed'
 import { dashboardRoute } from './routes/dashboard'
 import { uiOverviewRoute } from './routes/ui-overview'
 import { plansRoute } from './routes/plans'
+import { claimsRoute } from './routes/claims'
+import { claimDetailRoute } from './routes/claims.$id'
 import { usersRoute, billingRoute, settingsRoute } from './routes/_stubs'
 
 const routeTree = rootRoute.addChildren([
@@ -20,6 +22,8 @@ const routeTree = rootRoute.addChildren([
     usersRoute,
     billingRoute,
     plansRoute,
+    claimsRoute,
+    claimDetailRoute,
     settingsRoute,
   ]),
 ])
