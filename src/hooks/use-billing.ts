@@ -7,7 +7,7 @@ export const billingKeys = {
     [...billingKeys.all, 'invoices', page, pageSize] as const,
 }
 
-export function useInvoices(page = 1, pageSize = 20) {
+export function useInvoices(page = 1, pageSize = 20, enabled = true) {
   return useQuery({
     queryKey: billingKeys.invoices(page, pageSize),
     queryFn: () =>
@@ -15,5 +15,6 @@ export function useInvoices(page = 1, pageSize = 20) {
         limit: pageSize,
         offset: (page - 1) * pageSize,
       }),
+    enabled,
   })
 }

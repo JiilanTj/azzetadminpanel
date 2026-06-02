@@ -61,8 +61,7 @@ export interface ClaimDetail {
   updated_at: string
   claimant_user_id: string
   claimant_entity_id: string
-  /** Present on list responses only; detail endpoint does not include this field. */
-  claimant_name?: string
+  claimant_name: string
   reviewer_id?: string
   reviewed_at?: string
   rejection_reason?: string

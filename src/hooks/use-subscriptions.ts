@@ -7,7 +7,7 @@ export const subscriptionKeys = {
     [...subscriptionKeys.all, 'list', page, pageSize] as const,
 }
 
-export function useSubscriptions(page = 1, pageSize = 20) {
+export function useSubscriptions(page = 1, pageSize = 20, enabled = true) {
   return useQuery({
     queryKey: subscriptionKeys.list(page, pageSize),
     queryFn: () =>
@@ -15,5 +15,6 @@ export function useSubscriptions(page = 1, pageSize = 20) {
         limit: pageSize,
         offset: (page - 1) * pageSize,
       }),
+    enabled,
   })
 }
