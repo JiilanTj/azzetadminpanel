@@ -1,9 +1,13 @@
+import { Link } from '@tanstack/react-router'
 import { BellIcon, GearIcon, SunIcon, MoonIcon, MagnifyingGlassIcon } from '@radix-ui/react-icons'
 import { useAuthStore } from '@/stores/auth.store'
+import { useMe } from '@/hooks/use-admin-auth'
 import { useTheme } from '@/hooks/use-theme'
 
 export function Header() {
-  const { admin } = useAuthStore()
+  const storeAdmin = useAuthStore(s => s.admin)
+  const { data: me } = useMe()
+  const admin = me ?? storeAdmin
   const { isDark, toggle } = useTheme()
 
   const initials = admin
@@ -47,17 +51,21 @@ export function Header() {
         </button>
 
         {/* Settings */}
-        <button
+        <Link
+          to="/settings"
           className="flex items-center justify-center h-10 w-10 rounded-surface bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-none border border-transparent dark:border-[#2a2a2a] text-[#6b7280] hover:text-[#1a1a1a] dark:text-[#9ca3af] dark:hover:text-white transition-colors cursor-pointer"
           aria-label="Settings"
           id="header-settings-btn"
         >
           <GearIcon className="h-[18px] w-[18px]" />
-        </button>
+        </Link>
 
         {/* Profile */}
         {admin && (
-          <button className="flex items-center gap-2.5 h-10 pl-1.5 pr-3 rounded-surface bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-none border border-transparent dark:border-[#2a2a2a] hover:bg-gray-100 dark:hover:bg-[#1f1f1f] transition-colors cursor-pointer">
+          <Link
+            to="/settings"
+            className="flex items-center gap-2.5 h-10 pl-1.5 pr-3 rounded-surface bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-none border border-transparent dark:border-[#2a2a2a] hover:bg-gray-100 dark:hover:bg-[#1f1f1f] transition-colors cursor-pointer"
+          >
             <div
               className="h-7 w-7 rounded-full flex items-center justify-center text-[10px] font-bold text-white shrink-0"
               style={{ background: 'linear-gradient(135deg, #1a1a1a, #404040)' }}
@@ -68,7 +76,7 @@ export function Header() {
               <p className="text-[12px] font-semibold text-[#1a1a1a] dark:text-white leading-none mb-0.5">{admin.name}</p>
               <p className="text-[10px] text-[#9ca3af] leading-none">{admin.email}</p>
             </div>
-          </button>
+          </Link>
         )}
       </div>
     </header>

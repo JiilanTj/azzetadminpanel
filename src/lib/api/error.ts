@@ -55,7 +55,6 @@ const AUTH_MESSAGE_MAP: Record<string, string> = {
 }
 
 const PLAN_MESSAGE_MAP: Record<string, string> = {
-  // Validation
   'BAD_REQUEST:name and slug are required':                    'Plan name and slug are required.',
   'BAD_REQUEST:invalid plan type':                             'Plan type must be "free" or "paid".',
   'BAD_REQUEST:trial_days must be > 0 when is_trial is true':  'Trial days must be greater than 0 when trial is enabled.',
@@ -77,9 +76,21 @@ const PLAN_MESSAGE_MAP: Record<string, string> = {
   'INTERNAL_ERROR:failed to set feature':                      'Failed to update feature. Please try again.',
 }
 
+const CLAIM_MESSAGE_MAP: Record<string, string> = {
+  'BAD_REQUEST:rejection_reason is required':                'A rejection reason is required.',
+  'BAD_REQUEST:invalid status':                              'This action is not allowed for the current claim status.',
+  'BAD_REQUEST:claim is not in reviewable status':           'This claim cannot be reviewed in its current status.',
+  'FORBIDDEN:insufficient permissions':                      'You do not have permission to perform this claim action.',
+  'NOT_FOUND:claim not found':                               'The requested claim could not be found.',
+  'INTERNAL_ERROR:failed to assign claim':                   'Failed to assign claim. Please try again.',
+  'INTERNAL_ERROR:failed to approve claim':                  'Failed to approve claim. Please try again.',
+  'INTERNAL_ERROR:failed to reject claim':                   'Failed to reject claim. Please try again.',
+}
+
 const GLOBAL_MESSAGE_MAP: Record<string, string> = {
   ...AUTH_MESSAGE_MAP,
   ...PLAN_MESSAGE_MAP,
+  ...CLAIM_MESSAGE_MAP,
 }
 
 function friendlyMessage(body: ApiErrorBody): string {

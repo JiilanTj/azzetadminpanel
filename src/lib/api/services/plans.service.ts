@@ -63,4 +63,10 @@ export const plansService = {
       .post(`admin/plans/${id}/features`, { json: body })
       .json<APIResponse<FeatureResponse>>()
       .then(r => r.data),
+
+  deletePlanFeature: (id: string, featureKey: string) =>
+    apiClient
+      .delete(`admin/plans/${id}/features/${encodeURIComponent(featureKey)}`)
+      .json<APIResponse<PlanMessageResponse>>()
+      .then(r => r.data),
 }

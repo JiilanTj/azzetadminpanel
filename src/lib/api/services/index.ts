@@ -1,3 +1,6 @@
 export * from './admin-auth.service'
 export * from './plans.service'
 export * from './claims.service'
+export * from './admins.service'
+export * from './billing.service'
+export * from './subscriptions.service'

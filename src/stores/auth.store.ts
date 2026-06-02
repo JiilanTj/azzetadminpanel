@@ -49,6 +49,17 @@ export const useAuthStore = create<AuthState>()(
       storage: createJSONStorage(() => sessionStorage),
       // Only persist profile — never persist the access token
       partialize: (state) => ({ admin: state.admin }),
+      onRehydrateStorage: () => (state) => {
+        if (!state?.admin) return
+        void import('@/lib/api/services').then(({ adminAuthService }) =>
+          adminAuthService
+            .refresh()
+            .then((data) =>
+              useAuthStore.getState().setAuth(data.access_token, data.admin),
+            )
+            .catch(() => useAuthStore.getState().clearAuth()),
+        )
+      },
     }
   )
 )

@@ -1,6 +1,7 @@
 import { createRoute } from '@tanstack/react-router'
 import { authedLayout } from './_authed'
-import { usePlans, useDeletePlan, useCreatePlan, useUpdatePlan, useSetPlanFeature, usePlan } from '@/hooks/use-plans'
+import { roleMiddleware } from '@/middleware/role.middleware'
+import { usePlans, useDeletePlan, useCreatePlan, useUpdatePlan, useSetPlanFeature, useDeletePlanFeature, usePlan } from '@/hooks/use-plans'
 import type { PlanResponse } from '@/lib/api/types'
 import { PlusIcon, DotsHorizontalIcon, CheckIcon, Cross2Icon } from '@radix-ui/react-icons'
 import { formatIDR, cn } from '@/lib/utils'
@@ -28,6 +29,7 @@ import { CurrencyInput } from '@/components/ui/currency-input'
 export const plansRoute = createRoute({
   getParentRoute: () => authedLayout,
   path: '/plans',
+  beforeLoad: roleMiddleware.requirePlansAccess,
   component: PlansPage,
 })
 
@@ -177,7 +179,11 @@ function PlansPage() {
         plan={deletingPlan}
         onClose={() => setDeletingPlan(null)}
         onConfirm={() => {
-          if (deletingPlan) deletePlan.mutate(deletingPlan.id)
+          if (deletingPlan) {
+            deletePlan.mutate(deletingPlan.id, {
+              onSuccess: () => setDeletingPlan(null),
+            })
+          }
         }}
         isPending={deletePlan.isPending}
       />
@@ -372,7 +378,7 @@ function EditPlanDialog({ plan, onClose }: { plan: PlanResponse | null, onClose:
 
             <div className="space-y-1.5 col-span-2">
               <Label htmlFor="edit_description">Description</Label>
-              <Input id="edit_description" name="description" defaultValue={plan.description} required />
+              <Input id="edit_description" name="description" defaultValue={plan.description ?? ''} required />
             </div>
 
             <div className="space-y-1.5">
@@ -428,6 +434,7 @@ function EditPlanDialog({ plan, onClose }: { plan: PlanResponse | null, onClose:
 function ManageFeaturesDialog({ plan, onClose }: { plan: PlanResponse | null, onClose: () => void }) {
   const { data: planDetail, isLoading } = usePlan(plan?.id || '')
   const setFeature = useSetPlanFeature()
+  const deleteFeature = useDeletePlanFeature()
   
   const [featureType, setFeatureType] = useState<'boolean' | 'quota' | 'tier'>('boolean')
 
@@ -520,10 +527,23 @@ function ManageFeaturesDialog({ plan, onClose }: { plan: PlanResponse | null, on
                         <span className="font-medium text-(--gray-12)">{f.feature_key}</span>
                         <span className="text-xs text-(--gray-9) mt-0.5 capitalize">{f.feature_type} Type</span>
                       </div>
-                      <div className="font-mono text-[13px] bg-surface border border-(--gray-5) px-2.5 py-1 rounded-md text-(--gray-12) shadow-sm">
-                        {f.feature_type === 'boolean' && (f.value_bool ? 'true' : 'false')}
-                        {f.feature_type === 'quota' && f.value_int}
-                        {f.feature_type === 'tier' && f.value_text}
+                      <div className="flex items-center gap-2">
+                        <div className="font-mono text-[13px] bg-surface border border-(--gray-5) px-2.5 py-1 rounded-md text-(--gray-12) shadow-sm">
+                          {f.feature_type === 'boolean' && (f.value_bool ? 'true' : 'false')}
+                          {f.feature_type === 'quota' && f.value_int}
+                          {f.feature_type === 'tier' && f.value_text}
+                        </div>
+                        <button
+                          type="button"
+                          disabled={deleteFeature.isPending}
+                          onClick={() => {
+                            if (!plan || !confirm(`Remove feature "${f.feature_key}"?`)) return
+                            deleteFeature.mutate({ id: plan.id, featureKey: f.feature_key })
+                          }}
+                          className="text-xs text-(--red-11) hover:text-(--red-12) px-2 py-1 rounded-md hover:bg-(--red-2) disabled:opacity-50"
+                        >
+                          Delete
+                        </button>
                       </div>
                     </div>
                   ))}
@@ -560,11 +580,6 @@ function DeleteConfirmDialog({
 }) {
   if (!plan) return null
 
-  const handleConfirm = () => {
-    onConfirm()
-    onClose()
-  }
-
   return (
     <Dialog open={!!plan} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-sm">
@@ -597,7 +612,7 @@ function DeleteConfirmDialog({
           </DialogClose>
           <button
             type="button"
-            onClick={handleConfirm}
+            onClick={onConfirm}
             disabled={isPending}
             className="px-4 py-2 rounded-lg text-sm font-medium bg-[var(--red-9)] hover:bg-[var(--red-10)] text-white transition-colors shadow-sm disabled:opacity-50"
           >

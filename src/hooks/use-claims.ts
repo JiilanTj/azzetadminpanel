@@ -2,33 +2,43 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { claimsService } from '@/lib/api/services/claims.service'
 import { extractErrorMessage } from '@/lib/api/error'
+import { useAuthStore } from '@/stores/auth.store'
+import { canAccessClaims } from '@/lib/constants/roles'
 import type { ReviewClaimRequest } from '@/lib/api/types/claims.types'
 
 export const claimKeys = {
   all: ['admin', 'claims'] as const,
-  list: (status?: string) => [...claimKeys.all, 'list', status ?? 'ALL'] as const,
+  list: (status?: string, page?: number) =>
+    [...claimKeys.all, 'list', status ?? 'ALL', page ?? 1] as const,
   stats: () => [...claimKeys.all, 'stats'] as const,
   detail: (id: string) => [...claimKeys.all, 'detail', id] as const,
 }
 
+const CLAIMS_PAGE_SIZE = 20
+
 export function useClaimStats() {
+  const role = useAuthStore(s => s.admin?.role)
   return useQuery({
     queryKey: claimKeys.stats(),
     queryFn: () => claimsService.getStats(),
     staleTime: 30_000,
+    enabled: canAccessClaims(role),
   })
 }
 
-export function useClaims(status?: string) {
+export function useClaims(status?: string, page = 1) {
   return useQuery({
-    queryKey: claimKeys.list(status),
+    queryKey: claimKeys.list(status, page),
     queryFn: () =>
       claimsService.list({
         status: status && status !== 'ALL' ? status : undefined,
-        limit: 50,
+        limit: CLAIMS_PAGE_SIZE,
+        offset: (page - 1) * CLAIMS_PAGE_SIZE,
       }),
   })
 }
+
+export { CLAIMS_PAGE_SIZE }
 
 export function useClaim(claimId?: string) {
   return useQuery({

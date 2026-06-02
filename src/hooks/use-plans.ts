@@ -104,6 +104,27 @@ export function useDeletePlan() {
 }
 
 /**
+ * Delete a feature from a plan
+ */
+export function useDeletePlanFeature() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ id, featureKey }: { id: string; featureKey: string }) =>
+      plansService.deletePlanFeature(id, featureKey),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: planKeys.list() })
+      queryClient.invalidateQueries({ queryKey: planKeys.detail(variables.id) })
+      toast.success('Plan feature removed')
+    },
+    onError: (err) => {
+      const msg = extractErrorMessage(err, 'Failed to remove plan feature.')
+      toast.error('Error removing feature', { description: msg })
+    },
+  })
+}
+
+/**
  * Set or update a feature for a plan
  */
 export function useSetPlanFeature() {

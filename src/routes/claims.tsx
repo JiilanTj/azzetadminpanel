@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { createRoute, Link } from '@tanstack/react-router'
 import { authedLayout } from './_authed'
-import { useClaims, useClaimStats } from '@/hooks/use-claims'
+import { roleMiddleware } from '@/middleware/role.middleware'
+import { useClaims, useClaimStats, CLAIMS_PAGE_SIZE } from '@/hooks/use-claims'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { CLAIM_STATUS_LABELS, claimStatusVariant } from '@/lib/constants/claims'
 import type { ClaimStatus } from '@/lib/api/types/claims.types'
@@ -11,6 +13,7 @@ import { ChevronRightIcon, FileTextIcon } from '@radix-ui/react-icons'
 export const claimsRoute = createRoute({
   getParentRoute: () => authedLayout,
   path: '/claims',
+  beforeLoad: roleMiddleware.requireClaimsAccess,
   component: ClaimsPage,
 })
 
@@ -24,9 +27,17 @@ const STATUS_FILTERS: { key: string; label: string }[] = [
 ]
 
 function ClaimsPage() {
-  const [filter, setFilter] = useState('SUBMITTED')
-  const { data: claims, isLoading, error } = useClaims(filter)
+  const [filter, setFilter] = useState('ALL')
+  const [page, setPage] = useState(1)
+  const { data: claims, isLoading, error } = useClaims(filter, page)
   const { data: stats } = useClaimStats()
+
+  const hasMore = (claims?.length ?? 0) === CLAIMS_PAGE_SIZE
+
+  const handleFilterChange = (key: string) => {
+    setFilter(key)
+    setPage(1)
+  }
 
   const formatDate = (dateStr: string) =>
     new Intl.DateTimeFormat('en-GB', {
@@ -58,7 +69,7 @@ function ClaimsPage() {
           <button
             key={f.key}
             type="button"
-            onClick={() => setFilter(f.key)}
+            onClick={() => handleFilterChange(f.key)}
             className={cn(
               'px-3 py-1.5 rounded-full text-xs font-medium transition-colors',
               filter === f.key
@@ -110,6 +121,28 @@ function ClaimsPage() {
                 </div>
               </Link>
             ))}
+          </div>
+        )}
+
+        {(page > 1 || hasMore) && (
+          <div className="flex items-center justify-between px-5 py-3 border-t border-(--gray-4)">
+            <Button
+              variant="ghost"
+              size="2"
+              disabled={page <= 1}
+              onClick={() => setPage(p => p - 1)}
+            >
+              Previous
+            </Button>
+            <span className="text-xs text-(--gray-10)">Page {page}</span>
+            <Button
+              variant="ghost"
+              size="2"
+              disabled={!hasMore}
+              onClick={() => setPage(p => p + 1)}
+            >
+              Next
+            </Button>
           </div>
         )}
       </div>

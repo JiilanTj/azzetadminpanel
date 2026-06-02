@@ -8,7 +8,11 @@ import { uiOverviewRoute } from './routes/ui-overview'
 import { plansRoute } from './routes/plans'
 import { claimsRoute } from './routes/claims'
 import { claimDetailRoute } from './routes/claims.$id'
-import { usersRoute, billingRoute, settingsRoute } from './routes/_stubs'
+import { usersRoute } from './routes/users'
+import { billingRoute } from './routes/billing'
+import { settingsRoute } from './routes/settings'
+
+const devRoutes = import.meta.env.DEV ? [uiOverviewRoute] : []
 
 const routeTree = rootRoute.addChildren([
   // Public routes
@@ -18,7 +22,7 @@ const routeTree = rootRoute.addChildren([
   // Protected routes — wrapped in authed layout (auth guard + sidebar/header)
   authedLayout.addChildren([
     dashboardRoute,
-    uiOverviewRoute,
+    ...devRoutes,
     usersRoute,
     billingRoute,
     plansRoute,

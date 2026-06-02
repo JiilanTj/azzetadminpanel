@@ -51,9 +51,18 @@ export interface ClaimAuditEntry {
   created_at: string
 }
 
-export interface ClaimDetail extends ClaimListItem {
+export interface ClaimDetail {
+  id: string
+  entity_id: string
+  entity_name: string
+  entity_type: string
+  status: ClaimStatus
+  created_at: string
+  updated_at: string
   claimant_user_id: string
   claimant_entity_id: string
+  /** Present on list responses only; detail endpoint does not include this field. */
+  claimant_name?: string
   reviewer_id?: string
   reviewed_at?: string
   rejection_reason?: string

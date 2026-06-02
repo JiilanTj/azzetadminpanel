@@ -22,13 +22,15 @@ import { rootRoute } from './__root'
 import { useLogin, useMfaVerify, useMfaSetup, useMfaConfirm } from '@/hooks/use-admin-auth'
 import { useTheme } from '@/hooks/use-theme'
 import { authMiddleware } from '@/middleware/auth.middleware'
-import { useAuthStore } from '@/stores/auth.store'
 import logoSvg from '@/assets/logo.svg'
 
 export const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/login',
   beforeLoad: authMiddleware.requireGuest,
+  validateSearch: (search: Record<string, unknown>) => ({
+    redirect: typeof search.redirect === 'string' ? search.redirect : undefined,
+  }),
   component: LoginPage,
 })
 
@@ -105,7 +107,15 @@ function ThemeToggle() {
 
 function LoginPage() {
   const navigate = useNavigate()
-  const { setAuth } = useAuthStore()
+  const { redirect: redirectTo } = loginRoute.useSearch()
+
+  const postAuthNavigate = () => {
+    if (redirectTo && redirectTo.startsWith('/')) {
+      window.location.href = redirectTo
+      return
+    }
+    navigate({ to: '/dashboard' })
+  }
 
   const [step, setStep] = useState<Step>('credentials')
   const [mfaToken, setMfaToken] = useState('')
@@ -142,26 +152,30 @@ function LoginPage() {
   // ---- Handlers ----
 
   const onLoginSubmit = handleLoginSubmit(async ({ email, password }) => {
-    const data = await loginMutation.mutateAsync({ email, password })
+    try {
+      const data = await loginMutation.mutateAsync({ email, password })
 
-    if (data.requires_mfa) {
-      // Admin has MFA → go to TOTP verify step
-      setMfaToken(data.mfa_token ?? '')
-      setStep('mfa-verify')
-    } else {
-      // First login — temp access_token stored by useLogin hook
-      // Initiate MFA setup
-      const setup = await mfaSetupMutation.mutateAsync()
-      setQrCode(setup.qr_code)
-      setSecret(setup.secret)
-      setStep('mfa-setup-qr')
+      if (data.requires_mfa) {
+        setMfaToken(data.mfa_token ?? '')
+        setStep('mfa-verify')
+      } else {
+        const setup = await mfaSetupMutation.mutateAsync()
+        setQrCode(setup.qr_code)
+        setSecret(setup.secret)
+        setStep('mfa-setup-qr')
+      }
+    } catch {
+      // toast handled in mutation
     }
   })
 
   const onMfaVerify = handleTotpSubmit(async ({ code }) => {
-    const data = await mfaVerifyMutation.mutateAsync({ mfa_token: mfaToken, code })
-    setAuth(data.access_token, data.admin)
-    navigate({ to: '/dashboard' })
+    try {
+      await mfaVerifyMutation.mutateAsync({ mfa_token: mfaToken, code })
+      postAuthNavigate()
+    } catch {
+      // toast handled in mutation
+    }
   })
 
   const onMfaSetupProceed = () => {
@@ -170,9 +184,12 @@ function LoginPage() {
   }
 
   const onMfaConfirm = handleTotpSubmit(async ({ code }) => {
-    const data = await mfaConfirmMutation.mutateAsync({ code })
-    setAuth(data.access_token, data.admin)
-    navigate({ to: '/dashboard' })
+    try {
+      await mfaConfirmMutation.mutateAsync({ code })
+      postAuthNavigate()
+    } catch {
+      // toast handled in mutation
+    }
   })
 
   const isLoading =

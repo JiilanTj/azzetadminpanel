@@ -4,6 +4,10 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod/v4'
 import { authedLayout } from './_authed'
+import { roleMiddleware } from '@/middleware/role.middleware'
+import { HTTPError } from '@/lib/api/client'
+import { useAuthStore } from '@/stores/auth.store'
+import { canManageClaimActions } from '@/lib/constants/roles'
 import {
   useClaim,
   useAssignClaim,
@@ -41,6 +45,7 @@ import {
 export const claimDetailRoute = createRoute({
   getParentRoute: () => authedLayout,
   path: '/claims/$claimId',
+  beforeLoad: roleMiddleware.requireClaimsAccess,
   component: ClaimDetailPage,
 })
 
@@ -53,7 +58,8 @@ type RejectForm = z.infer<typeof rejectSchema>
 
 function ClaimDetailPage() {
   const { claimId } = claimDetailRoute.useParams()
-  const { data: claim, isLoading } = useClaim(claimId)
+  const adminRole = useAuthStore(s => s.admin?.role)
+  const { data: claim, isLoading, isError, error } = useClaim(claimId)
   const assignMutation = useAssignClaim(claimId)
   const approveMutation = useApproveClaim(claimId)
   const rejectMutation = useRejectClaim(claimId)
@@ -77,12 +83,16 @@ function ClaimDetailPage() {
       minute: '2-digit',
     }).format(new Date(dateStr))
 
-  const canAssign = claim?.status === 'SUBMITTED' || claim?.status === 'DISPUTED'
-  const canReview = claim?.status === 'UNDER_REVIEW'
+  const canAssign = canManageClaimActions(adminRole) && (claim?.status === 'SUBMITTED' || claim?.status === 'DISPUTED')
+  const canReview = canManageClaimActions(adminRole) && claim?.status === 'UNDER_REVIEW'
 
   const handleViewDoc = async (docId: string) => {
-    const res = await viewDocMutation.mutateAsync({ claimId, docId })
-    window.open(res.view_url, '_blank', 'noopener,noreferrer')
+    try {
+      const res = await viewDocMutation.mutateAsync({ claimId, docId })
+      window.open(res.view_url, '_blank', 'noopener,noreferrer')
+    } catch {
+      // toast handled in mutation
+    }
   }
 
   const handleAssign = () => {
@@ -91,26 +101,50 @@ function ClaimDetailPage() {
   }
 
   const handleApprove = async () => {
-    await approveMutation.mutateAsync(
-      approveNotes.trim() ? { notes: approveNotes.trim() } : undefined,
-    )
-    setApproveOpen(false)
-    setApproveNotes('')
+    try {
+      await approveMutation.mutateAsync(
+        approveNotes.trim() ? { notes: approveNotes.trim() } : undefined,
+      )
+      setApproveOpen(false)
+      setApproveNotes('')
+    } catch {
+      // toast handled in mutation
+    }
   }
 
   const onReject = rejectForm.handleSubmit(async (data) => {
-    await rejectMutation.mutateAsync({
-      rejection_reason: data.rejection_reason,
-      notes: data.notes?.trim() || undefined,
-    })
-    setRejectOpen(false)
-    rejectForm.reset()
+    try {
+      await rejectMutation.mutateAsync({
+        rejection_reason: data.rejection_reason,
+        notes: data.notes?.trim() || undefined,
+      })
+      setRejectOpen(false)
+      rejectForm.reset()
+    } catch {
+      // toast handled in mutation
+    }
   })
 
   if (isLoading) {
     return (
       <div className="flex justify-center py-24">
         <div className="animate-spin rounded-full h-8 w-8 border-2 border-(--blue-9) border-t-transparent" />
+      </div>
+    )
+  }
+
+  if (isError) {
+    const isNotFound = error instanceof HTTPError && error.response.status === 404
+    return (
+      <div className="p-6 text-center py-24">
+        <p className="text-sm text-(--gray-10)">
+          {isNotFound
+            ? 'Claim not found.'
+            : 'Failed to load claim. Please check your connection and try again.'}
+        </p>
+        <Link to="/claims" className="text-sm text-(--blue-11) hover:underline mt-2 inline-block">
+          Back to claims
+        </Link>
       </div>
     )
   }
@@ -157,7 +191,9 @@ function ClaimDetailPage() {
             <p className="text-xs text-(--gray-9) flex items-center gap-1">
               <PersonIcon className="h-3 w-3" /> Claimant
             </p>
-            <p className="font-medium text-(--gray-12) mt-0.5">{claim.claimant_name || '—'}</p>
+            <p className="font-medium text-(--gray-12) mt-0.5">
+              {claim.claimant_name || claim.claimant_entity_id || '—'}
+            </p>
             <p className="text-xs text-(--gray-9) font-mono mt-1 truncate">{claim.claimant_user_id}</p>
           </div>
           <div className="rounded-lg bg-(--gray-2) px-4 py-3">

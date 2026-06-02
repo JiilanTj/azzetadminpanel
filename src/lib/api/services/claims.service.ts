@@ -6,7 +6,6 @@ import type {
   ClaimStatsResponse,
   ReviewClaimRequest,
   DocumentViewResponse,
-  ClaimAuditEntry,
 } from '../types/claims.types'
 
 export const claimsService = {
@@ -44,12 +43,6 @@ export const claimsService = {
     apiClient
       .post(`admin/claims/${claimId}/reject`, { json: body })
       .json<APIResponse<{ status: string }>>()
-      .then(r => r.data),
-
-  getAuditLog: (claimId: string) =>
-    apiClient
-      .get(`admin/claims/${claimId}/audit`)
-      .json<APIResponse<ClaimAuditEntry[]>>()
       .then(r => r.data),
 
   getDocumentViewUrl: (claimId: string, docId: string) =>

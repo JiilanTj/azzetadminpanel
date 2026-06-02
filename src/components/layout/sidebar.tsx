@@ -10,14 +10,18 @@ import {
   ChevronDownIcon,
   DoubleArrowLeftIcon,
   DoubleArrowRightIcon,
-  ChatBubbleIcon,
-  ReaderIcon,
   FileTextIcon,
 } from '@radix-ui/react-icons'
 import { useNavigate } from '@tanstack/react-router'
 import { useAuthStore } from '@/stores/auth.store'
 import { useLogout } from '@/hooks/use-admin-auth'
 import { useClaimStats } from '@/hooks/use-claims'
+import {
+  canAccessAdmins,
+  canAccessBilling,
+  canAccessClaims,
+  canAccessPlans,
+} from '@/lib/constants/roles'
 import { cn } from '@/lib/utils'
 import logoSvg from '@/assets/logo.svg'
 
@@ -34,33 +38,46 @@ interface NavItem {
 }
 
 function useNavItems(): NavItem[] {
+  const adminRole = useAuthStore(s => s.admin?.role)
   const { data: claimStats } = useClaimStats()
   const pendingBadge =
     claimStats && claimStats.pending > 0 ? String(claimStats.pending) : undefined
 
-  return [
-  { to: '/dashboard', label: 'Dashboard', Icon: DashboardIcon },
-  { to: '/users', label: 'Users', Icon: PersonIcon },
-  {
-    to: '/billing',
-    label: 'Billing',
-    Icon: CardStackIcon,
-    children: [
-      { to: '/billing', label: 'Overview' },
-      { to: '/billing/invoices', label: 'Invoices' },
-      { to: '/billing/history', label: 'History' },
-    ],
-  },
-  { to: '/plans', label: 'Plans', Icon: LayersIcon },
-  { to: '/claims', label: 'Claims', Icon: FileTextIcon, badge: pendingBadge },
-  { to: '/settings', label: 'Settings', Icon: GearIcon },
-]
+  const items: NavItem[] = [
+    { to: '/dashboard', label: 'Dashboard', Icon: DashboardIcon },
+  ]
+
+  if (canAccessAdmins(adminRole)) {
+    items.push({ to: '/users', label: 'Users', Icon: PersonIcon })
+  }
+
+  if (canAccessBilling(adminRole)) {
+    items.push({
+      to: '/billing',
+      label: 'Billing',
+      Icon: CardStackIcon,
+    })
+  }
+
+  if (canAccessPlans(adminRole)) {
+    items.push({ to: '/plans', label: 'Plans', Icon: LayersIcon })
+  }
+
+  if (canAccessClaims(adminRole)) {
+    items.push({
+      to: '/claims',
+      label: 'Claims',
+      Icon: FileTextIcon,
+      badge: pendingBadge,
+    })
+  }
+
+  items.push({ to: '/settings', label: 'Settings', Icon: GearIcon })
+
+  return items
 }
 
-const BOTTOM_ITEMS: NavItem[] = [
-  { to: '/docs', label: 'Documentation', Icon: ReaderIcon },
-  { to: '/support', label: 'Support', Icon: ChatBubbleIcon },
-]
+const BOTTOM_ITEMS: NavItem[] = []
 
 // -------------------------------------------------------
 // Sidebar
@@ -77,7 +94,7 @@ export function Sidebar() {
 
   const handleLogout = async () => {
     await logoutMutation.mutateAsync()
-    navigate({ to: '/login' })
+    navigate({ to: '/login', search: { redirect: undefined } })
   }
 
   const toggleGroup = (key: string) => {

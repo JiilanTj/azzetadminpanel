@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect } from 'react'
 import { toast } from 'sonner'
 import { adminAuthService } from '@/lib/api/services'
 import { extractErrorMessage } from '@/lib/api/error'
@@ -34,8 +35,7 @@ export function useLogin() {
     //
     // Store temp token when MFA not yet set up:
     onSuccess: (data) => {
-      if (!data.requires_mfa && data.access_token) {
-        // Temp token — only store for MFA setup flow
+      if (!data.requires_mfa && data.access_token && data.admin) {
         setAuth(data.access_token, data.admin)
       }
     },
@@ -127,12 +127,22 @@ export function useLogout() {
 // -------------------------------------------------------
 
 export function useMe() {
-  const { isAuthenticated } = useAuthStore()
+  const isAuthenticated = useAuthStore(s => s.isAuthenticated)
+  const accessToken = useAuthStore(s => s.accessToken)
+  const setAuth = useAuthStore(s => s.setAuth)
 
-  return useQuery({
+  const query = useQuery({
     queryKey: adminAuthKeys.me(),
     queryFn: () => adminAuthService.me(),
     enabled: isAuthenticated,
     staleTime: 5 * 60_000, // 5 min
   })
+
+  useEffect(() => {
+    if (query.data && accessToken) {
+      setAuth(accessToken, query.data)
+    }
+  }, [query.data, accessToken, setAuth])
+
+  return query
 }

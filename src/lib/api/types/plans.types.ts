@@ -10,7 +10,7 @@ export interface FeatureResponse {
 
 export interface PlanListResponse {
   created_at: string
-  description: string
+  description?: string | null
   id: string
   is_active: boolean
   is_trial: boolean

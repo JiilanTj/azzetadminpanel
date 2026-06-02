@@ -15,7 +15,7 @@ export interface AdminResponse {
   role: AdminRole
   status: AdminStatus
   mfa_enabled: boolean
-  last_login: string
+  last_login?: string | null
   created_at: string
 }
 
@@ -32,13 +32,13 @@ export interface LoginRequest {
  *                        for calling /admin/auth/mfa/setup + /confirm
  */
 export interface LoginResponse {
-  admin: AdminResponse
-  expires_in: number
   requires_mfa: boolean
   /** Returned when requires_mfa=true — pass to /mfa/verify */
   mfa_token?: string
   /** Returned when requires_mfa=false (first login, needs MFA setup) */
   access_token?: string
+  expires_in?: number
+  admin?: AdminResponse
 }
 
 /** Full auth tokens — returned after MFA verify/confirm or refresh */
